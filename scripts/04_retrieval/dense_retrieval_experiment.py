@@ -4,7 +4,7 @@ Dense vs. sparse retrieval on IndicIPR-QA.
 Motivation
 ----------
 The journal paper shows BM25 retrieval -- not span extraction -- is the dominant
-end-to-end bottleneck (top-5 recall 22.97%). A reviewer will reasonably ask
+end-to-end bottleneck (canonical top-5 recall 22.67%). A reviewer will reasonably ask
 whether that is a property of *statutory retrieval* or merely a weakness of
 BM25. This script answers that by evaluating off-the-shelf dense retrievers and
 a sparse+dense hybrid on the identical corpus and queries.
@@ -17,7 +17,8 @@ Design notes
   13.08 / 20.06 / 22.67 at k=1/3/5 is used as a correctness check on the
   whole pipeline before any dense number is trusted. The separate
   retrieval-plus-reader path deduplicates the corpus differently and reports
-  13.66 / 20.06 / 22.97.
+  13.66 / 20.06 / 22.97. Those values are retained as historical provenance;
+  they are not the canonical retrieval-only values used by the manuscript.
 * Retrieval-only. No reader passes, so this is cheap: 344 queries against
   1,116 passages.
 * Gold matching is by exact normalised context text; all 344 test gold

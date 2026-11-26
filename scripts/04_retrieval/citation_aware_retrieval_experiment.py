@@ -81,6 +81,19 @@ def write_jsonl(path, rows):
             handle.write(json.dumps(row, ensure_ascii=False) + "\n")
 
 
+def select_best_reader_candidate(scored):
+    """Select the highest span score, preferring the earlier retrieval rank.
+
+    Candidate rows are ``(span_score, rank, context_index, prediction)``.
+    Retrieval rank is the only tie-break needed because ranks are unique within
+    a candidate list. Keeping this rule in one helper prevents reader controls
+    from silently resolving exact score ties in different directions.
+    """
+    if not scored:
+        raise ValueError("reader candidate list is empty")
+    return max(scored, key=lambda row: (row[0], -row[1]))
+
+
 def recall_at(rankings, gold, k):
     return round(100.0 * sum(1 for r, g in zip(rankings, gold) if g in r[:k]) / len(gold), 2)
 
@@ -268,7 +281,9 @@ def evaluate_reader(
             for rank, context_index in enumerate(candidates, start=1):
                 prediction, span_score = decoded_by_pair[(query_index, context_index)]
                 scored.append((span_score, rank, context_index, prediction))
-            span_score, selected_rank, selected_index, prediction = max(scored)
+            span_score, selected_rank, selected_index, prediction = (
+                select_best_reader_candidate(scored)
+            )
             gold_answer = tests[query_index]["answer"]
             em, f1 = compute_em_f1(prediction, gold_answer)
             char_f1 = compute_char_f1(prediction, gold_answer)

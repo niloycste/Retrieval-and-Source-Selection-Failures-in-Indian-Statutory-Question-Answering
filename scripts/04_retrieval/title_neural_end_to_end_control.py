@@ -26,7 +26,11 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
-from citation_aware_retrieval_experiment import metric_summary, write_jsonl
+from citation_aware_retrieval_experiment import (
+    metric_summary,
+    select_best_reader_candidate,
+    write_jsonl,
+)
 from retrieval_diagnostic_controls import load_jsonl, normalize, stage_summary
 
 CORPUS_FILE = ROOT / "data" / "processed" / "indic_ipr_qa" / "unique_contexts.jsonl"
@@ -54,6 +58,15 @@ def sha256(path: Path) -> str:
         for block in iter(lambda: stream.read(1024 * 1024), b""):
             digest.update(block)
     return digest.hexdigest()
+
+
+def provenance_path(path: Path) -> str:
+    """Return a repository-relative path when possible, else an absolute path."""
+    resolved = path.resolve()
+    try:
+        return resolved.relative_to(ROOT).as_posix()
+    except ValueError:
+        return str(resolved)
 
 
 def parse_args() -> argparse.Namespace:
@@ -170,10 +183,12 @@ def main() -> None:
         scored = []
         for candidate_rank, context_index in enumerate(ranking[:TOP_K], start=1):
             prediction, span_score = decoded_by_pair[(query_index, context_index)]
-            scored.append((span_score, -candidate_rank, context_index, prediction))
-        span_score, negative_rank, selected_index, prediction = max(scored)
+            scored.append((span_score, candidate_rank, context_index, prediction))
+        span_score, selected_rank, selected_index, prediction = (
+            select_best_reader_candidate(scored)
+        )
         reader_rows.append(make_row(
-            query_index, -negative_rank, selected_index, prediction, span_score
+            query_index, selected_rank, selected_index, prediction, span_score
         ))
 
         first_index = ranking[0]
@@ -219,7 +234,7 @@ def main() -> None:
             "reader_pairs_total": len(pair_keys),
             "reader_pairs_reused": len(pair_keys) - len(missing),
             "reader_pairs_newly_decoded": len(missing),
-            "qa_model": str(model_path.relative_to(ROOT)).replace("\\", "/"),
+            "qa_model": provenance_path(model_path),
             "decoder": config.as_dict(),
             "input_sha256": {
                 str(CORPUS_FILE.relative_to(ROOT)).replace("\\", "/"): sha256(CORPUS_FILE),

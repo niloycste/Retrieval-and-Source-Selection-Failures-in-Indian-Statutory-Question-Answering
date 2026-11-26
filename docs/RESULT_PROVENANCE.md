@@ -12,6 +12,7 @@ text explicitly states otherwise.
 | Section parsing, section boost/filter retrieval, per-Act recall | `results/experiments/retrieval/citation_aware_retrieval_report.json` |
 | Section-aware end-to-end QA and query-type reader scores | `results/experiments/retrieval/citation_aware_end_to_end_report.json` |
 | Additional post-hoc title-plus-paragraph BM25 end-to-end control | `results/experiments/retrieval/runs/metadata_matched_end_to_end_v1/summary.json` (metadata-matched control; generator: `scripts/04_retrieval/metadata_matched_end_to_end_control.py`) |
+| Title-aware BGE-M3/RRF/reranker retrieval and fixed-reader controls | `results/experiments/retrieval/runs/modern_bge_extension_v1/indic/summary.json` and `results/experiments/retrieval/runs/title_neural_end_to_end_v1/summary.json` |
 | Citation removal, isolation, and wrong-reference intervention | `results/experiments/retrieval/citation_ablation/citation_contribution_ablation.json` |
 | Operational classifier thresholds and continuous residual-token analysis | `results/experiments/retrieval/citation_template_classifier_robustness.json` |
 | Cross-Act and within-Act retrieval failure counts | `results/experiments/retrieval/wrong_act_severity.json` |
@@ -32,7 +33,9 @@ from stale reports or manually transcribed alternatives.
 - Title-plus-paragraph BM25 recall@5: 56.98%
 - Title-plus-paragraph BM25 top-5 reader F1: 45.07
 - BM25 top-5 + E2′: 31.95 F1
-- Best tested learned retrieval pipeline: 30.23% recall@5
+- Earlier paragraph-only Hybrid+CE pipeline: 30.23% recall@5
+- Paragraph-only BM25--BGE-M3 RRF: 30.81% recall@5
+- Strongest title-aware neural pipeline: 83.72% recall@5
 - Citation-template-only partition: 177 of 344 test questions
 - Section-filter recall@5: 86.34%
 - Section-filter minus title-plus-paragraph BM25 reader: +12.92 F1;
@@ -41,6 +44,14 @@ from stale reports or manually transcribed alternatives.
 - Citation intervention on the template-only subset: 83.62% original,
   1.13% after reference removal, 62.71% reference-only, and 0.00% after a
   valid wrong same-Act replacement
+
+Reader source selection breaks an exact equality in raw span score by choosing
+the earlier retrieved candidate. This convention was standardised after the
+saved-result audit found one affected paragraph-only BM25 question
+(`sem_000318`). The two tied passages produce the same predicted answer, EM,
+F1, and non-annotated-source status, so the reported aggregate metrics do not
+change. Section boost and section filter have no maximum-score ties in the
+released reader cache.
 
 ## Target-pretraining paper provenance
 

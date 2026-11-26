@@ -714,9 +714,12 @@ Table~\ref{tab:input_specification} shows the information available to each
 system. The main BM25, dense, fusion, and cross-encoder experiments use only
 paragraph text. The title-aware controls give BM25, BGE-M3, fusion, and BGE
 reranking both the section title and paragraph. Section-filtering methods use
-titles to create their candidate pools. Annotated Act labels are used only in
-oracle controls. These controls either restrict the candidates to the
-annotated Act or add the Act name to the query and candidate text.
+titles to create their candidate pools. The annotated Act of a test question
+is supplied to retrieval only in the oracle controls. These controls either
+restrict the candidates to the annotated Act or add the Act name to the query
+and candidate text. Act labels also provide supervision for the training-only
+Act classifier and guide replacement-section sampling in the reference stress
+test; the latter labels are not supplied to the retriever.
 
 \begin{table}[!htbp]
     \caption{Input specification for the retrieval and reading systems.
