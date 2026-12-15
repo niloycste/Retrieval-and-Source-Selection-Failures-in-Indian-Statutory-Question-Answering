@@ -1,16 +1,8 @@
 # Statutory-reference retrieval paper
 
-This folder contains the independent retrieval manuscript:
-
-- `retrieval-reference.tex` — authoritative LaTeX source;
-- `retrieval-references.bib` — standalone bibliography copied from and aligned
-  with the verified repository bibliography;
-- `plots/` — figures used by this paper;
-- `PAPER_B_CHANGELOG.md` — changes made while separating the paper;
-- `retrieval-reference.pdf` — latest verified build.
-
-The combined manuscript under `combined_paper/` is preserved and is not the
-editable source for this split paper.
+The manuscript source is `retrieval-reference.tex`. The bibliography is
+`retrieval-references.bib`, and the five figures are in `plots/`.
+[Read the compiled paper](retrieval-reference.pdf).
 
 ## Build
 
@@ -23,22 +15,18 @@ pdflatex -interaction=nonstopmode -halt-on-error retrieval-reference.tex
 pdflatex -interaction=nonstopmode -halt-on-error retrieval-reference.tex
 ```
 
-Regenerate the quantitative analysis figures and the archived alternative
-pipeline diagram from the repository root with:
+Regenerate the five manuscript figures from the repository root.
 
 ```powershell
 python scripts/08_figures/make_retrieval_paper_analysis_figures.py
-python scripts/08_figures/make_retrieval_decoder_diagram.py
+python scripts/08_figures/make_retrieval_pipeline_case_figure.py
 ```
 
-The generators read the canonical retrieval reports, assert the displayed
-headline values, and write both PDF and PNG versions under `plots/`. The first
-command generates files `01`, `20`, `21`, `22`, and `23`; files `01`, `21`,
-`22`, and `23` are used in the current manuscript. The second command generates
-file `24`, which is retained as an archived alternative diagram. The current
-Figure 2 is the curated `pipeline1.png` inference and offline-diagnostics
-diagram. The older `pipeline.png`, `pipeline.pdf`, and file `24` are not
-included in the current manuscript.
+The first command checks the plotted values against the retrieval reports
+and generates PDF and PNG files for Figures 1, 3, 4 and 5, plus the archived
+plot `20`. The second command draws the recorded Section 77 example for
+Figure 2 as `plots/pipeline_case.pdf`.
+The repository README uses `pipeline1.png` to show the same case horizontally.
 
 Canonical result sources are documented in
 `docs/RESULT_PROVENANCE.md` at the repository root.
@@ -51,27 +39,9 @@ The main experiments change retrieval while the reader checkpoint stays fixed.
 The post-review checks also vary source selection and the decoding length cap
 without retraining the reader. Pretraining composition is not studied here.
 
-### Code
-
-| Path | Role |
-|---|---|
-| `scripts/04_retrieval/` | BM25, dense, hybrid/RRF, cross-encoder, citation-aware indexing, section resolution, citation ablation, wrong-Act severity |
-| `scripts/07_llm_baselines/` | LLM comparison points for the retrieval setting |
-
-`scripts/03_finetuning/` is **shared**: it produced E2′, the fixed reader this
-paper uses as a measuring instrument rather than a contribution.
-
-### Results
-
-| Path | Contents |
-|---|---|
-| `results/experiments/retrieval/` | all retrieval runs, citation ablation, section-filter and per-Act analyses |
-| `results/experiments/llm_baselines/` | LLM baseline outputs |
-| `results/evaluation/qa_eval_report.json` | reader inventory (shared; this paper cites only E2′ = 87.37) |
-
-### Change log
-
-`PAPER_B_CHANGELOG.md` records the split from the parent manuscript.
+The retrieval scripts are in `scripts/04_retrieval/`. The saved predictions,
+rankings and audit reports are in `results/experiments/retrieval/`.
+The [repository guide](../../README.md) lists the inputs for each experiment.
 
 ## Status
 
@@ -91,33 +61,27 @@ The main canonical numbers remain fixed:
 |---|---|
 | Gold-context reader (E2′) | 87.37 F1 |
 | BM25 retrieval-only R@5 | 22.67 |
-| Best learned pipeline R@5 | 30.23 |
+| Earlier paragraph-only Hybrid+CE R@5 | 30.23 |
+| Title-aware neural retrieval and reranking R@5 | 83.72 |
 | Title+paragraph BM25 R@5 / reader F1 | 56.98 / 45.07 |
 | Section-aware R@5 | 86.34 |
 | Section-aware reader F1 | 57.99 |
-| Citation removed / citation only / wrong citation R@5 | 1.13 / 62.71 / 0.00 |
+| Zero-residual questions, section boost R@5 after reference removal / isolation / replacement (seed 42) | 1.13 / 62.71 / 0.00 |
 
-## Post-review revision (2026-09-20)
+## Check the manuscript
 
-See `REVIEW_RESPONSE_20260920.md` for the issue-by-issue disposition, evidence,
-and remaining author actions. The main tables now consistently use canonical
-BM25 ordering. New frozen-reader sensitivity results, parser agreement checks,
-span-length summaries and length-stratified scores are in Appendix A.6.
-
-From the repository root:
+Run these commands from the repository root. They use the released inputs
+and saved results.
 
 ```powershell
-python scripts/04_retrieval/review_robustness_audit.py --with-reader
+python scripts/04_retrieval/audit_dataset_statistics.py
 python scripts/04_retrieval/audit_retrieval_manuscript.py
 python scripts/04_retrieval/audit_retrieval_bibliography.py
 ```
 
-The first command reuses its provenance-checked inference cache when available;
-without the cache it requires the archived reader checkpoint and runs inference,
-not training. Outputs are under
-`results/experiments/retrieval/review_robustness_20260920/`. The second checks
-the manuscript against saved results and recomputed metrics; the latest run
-passes 28,888 checks. This is not independent scientific validation.
+The first script recomputes dataset statistics. The second compares the
+manuscript with saved predictions, rankings and recomputed metrics. The
+third checks citation keys and PDF link targets.
 
 ## Human evaluation update
 
@@ -129,25 +93,20 @@ kappa with the relevant paired-case counts and exclusions. The main table
 reports final consensus by sampling stratum; pooled counts are not presented
 as prevalence estimates for all 344 questions.
 
-Reproduce and verify the manuscript tables from the local master workbook:
+Verify the sample, agreement measures and consensus counts from the
+80 de-identified records with the public validator.
 
 ```powershell
-python scripts/04_retrieval/summarize_human_validation.py --workbook "outputs/human validation/legal_expert_audit_master.xlsx" --verify-manuscript papers/retrieval_reference/retrieval-reference.tex --crosscheck-sklearn
+python scripts/04_retrieval/validate_public_human_audit.py
 ```
 
-This command is read-only for the workbook. It verifies the seeded sample,
-passage/answer role mappings, all 100 agreement rows, and both new manuscript
-tables. The optional scikit-learn check independently verifies 100 nominal and
-20 weighted kappa calculations. Results and input hashes are saved in
-`outputs/human_validation_report/manuscript_summary.json`. The master contains
-private reviewer details; it is not automatically copied into the public repo.
+The private workbooks are excluded from the release.
 
 The author confirmed that both students knew of and agreed to the research use
 of their assessments and were not shown AI-generated audit drafts during
 annotation or consensus. This is distinct from the model predictions being
 assessed in the forms. The manuscript uses anonymised codes, not their names.
-Institutional ethics approval or exemption status still requires author
-confirmation and is marked in the manuscript. This audit does not validate the section parser
+Institutional ethics approval or exemption status requires author
+confirmation. This audit does not validate the section parser
 or operational question classifier, and the post-hoc partition still has no
-independent validation set. Review-time anonymised artifact access also needs
-to be arranged. A successful build is not a certification of legal validity.
+independent validation set. The audit checks do not establish legal validity.

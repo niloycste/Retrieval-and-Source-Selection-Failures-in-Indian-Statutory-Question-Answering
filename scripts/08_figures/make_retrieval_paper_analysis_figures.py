@@ -192,6 +192,9 @@ def retrieval_progression():
     modern = load(
         RESULTS / "runs" / "modern_bge_extension_v1" / "indic" / "summary.json"
     )
+    title_aware = load(
+        RESULTS / "runs" / "metadata_neural_selector_v1" / "summary.json"
+    )["retrieval_results"]["title_paragraph_rrf_bm25_bge_m3_bge_reranker_v2_m3"]
     citation = load(RESULTS / "citation_aware_retrieval_report.json")
     controls = load(RESULTS / "retrieval_diagnostic_controls.json")
     followup = load(
@@ -211,14 +214,15 @@ def retrieval_progression():
         ),
         ("Title + paragraph BM25", controls["retrieval_controls"]["title_plus_paragraph"]["recall@5"], "metadata", "D"),
         (
-            "Section pool, random",
+            "Section pool, random order",
             followup["C2_section_random"]["exact_expected_recall@5_pct"],
             "candidate",
             "D",
         ),
+        ("Title-aware RRF + BGE reranker", title_aware["recall@5"], "rerank", "s"),
         ("Section filter + BM25", controls["retrieval_controls"]["section_filter_plus_bm25"]["recall@5"], "structure", "P"),
     )
-    expected = [22.67, 30.81, 56.98, 66.72, 86.34]
+    expected = [22.67, 30.81, 56.98, 66.72, 83.72, 86.34]
     assert [round(row[1], 2) for row in systems] == expected
 
     colours = {
@@ -229,17 +233,14 @@ def retrieval_progression():
         "structure": "#C44E52",
     }
     fig, (ax1, ax2) = plt.subplots(
-        2, 1, figsize=(7.0, 7.0), gridspec_kw={"height_ratios": [1.65, 1.0]},
+        2, 1, figsize=(5.65, 6.3), gridspec_kw={"height_ratios": [1.65, 1.0]},
     )
 
     y1 = np.arange(len(systems))
-    labels = [
-        "Paragraph BM25",
-        "BM25 + BGE-M3 RRF",
-        "Title + paragraph BM25",
-        "Section pool, random order",
-        "Section filter + BM25",
-    ]
+    labels = [row[0].replace(" + BGE reranker", "\n+ BGE reranker")
+              .replace("Section pool, random order", "Section pool,\nrandom order")
+              .replace("Title + paragraph BM25", "Title + paragraph\nBM25")
+              for row in systems]
     values = [row[1] for row in systems]
     bar_colours = [colours[row[2]] for row in systems]
     bars = ax1.barh(
@@ -267,20 +268,20 @@ def retrieval_progression():
         fmt="none", ecolor=INK, elinewidth=1.0, capsize=3, zorder=6,
     )
     ax1.text(
-        values[random_index] + 4.8, random_index + 0.27,
-        "95% simulation interval", ha="left", va="center",
-        fontsize=8.8, color=MUTED,
+        values[random_index] - 7, random_index + 0.49,
+        "95% simulation interval", ha="center", va="center",
+        fontsize=9.6, color=MUTED,
     )
     ax1.set_yticks(y1)
-    ax1.set_yticklabels(labels, fontsize=9.8)
+    ax1.set_yticklabels(labels, fontsize=10.4)
     ax1.set_xlabel("Recall@5 (%)", fontsize=10.8)
     ax1.set_xlim(0, 100)
     ax1.invert_yaxis()
-    ax1.set_title("(a) Candidate access and ordering", fontsize=11.4, pad=9)
+    ax1.set_title("(a)", loc="left", fontsize=11.5, pad=9)
 
     split = citation["by_question_type_recall5"]
     type_keys = ["citation-template-only", "lexically-content-bearing"]
-    type_labels = ["Zero-residual pattern\n(n=177)", "Lexically content-bearing\n(n=167)"]
+    type_labels = ["Zero-residual pattern\n(n=177)", "Lexically content-\nbearing (n=167)"]
     bm25_vals = [split[key]["BM25"] for key in type_keys]
     index_vals = [split[key]["BM25 + section boost"] for key in type_keys]
     expected_bm25 = [0.00, 46.71]
@@ -310,20 +311,20 @@ def retrieval_progression():
                 color="white" if inside else INK, zorder=5,
             )
     ax2.set_yticks(y2)
-    ax2.set_yticklabels(type_labels, fontsize=9.8)
+    ax2.set_yticklabels(type_labels, fontsize=10.4)
     ax2.set_xlabel("Recall@5 (%)", fontsize=10.8)
     ax2.set_xlim(0, 100)
     ax2.invert_yaxis()
-    ax2.set_title("(b) Results by operational question type", fontsize=11.4, pad=9)
+    ax2.set_title("(b)", loc="left", fontsize=11.5, pad=9)
     ax2.legend(
-        fontsize=9.2, frameon=False, loc="upper center",
+        fontsize=10.2, frameon=False, loc="upper center",
         bbox_to_anchor=(0.5, -0.33), ncol=2,
     )
 
     for ax in (ax1, ax2):
         ax.grid(axis="x", color=GRID, linewidth=0.7, alpha=0.9)
         ax.set_axisbelow(True)
-        ax.tick_params(axis="both", labelsize=9.4, colors=INK)
+        ax.tick_params(axis="both", labelsize=10.0, colors=INK)
         ax.spines[["top", "right"]].set_visible(False)
         ax.spines[["left", "bottom"]].set_color("#AAB4BB")
 
@@ -388,7 +389,7 @@ def stagewise_outcomes():
     assert np.array_equal(counts, expected)
     assert np.all(counts.sum(axis=1) == 344)
 
-    fig, ax = plt.subplots(figsize=(7.0, 5.05))
+    fig, ax = plt.subplots(figsize=(5.9, 5.1))
     y = np.arange(len(rows))
     left = np.zeros(len(rows), dtype=int)
     for index, (label, colour, text_colour) in enumerate(zip(labels, colours, text_colours)):
@@ -402,12 +403,12 @@ def stagewise_outcomes():
             ha = "center"
             va = "center"
             colour_for_text = text_colour
-            fontsize = 9.4 if value >= 20 else 8.2
+            fontsize = 10.3
             if value < 12:
                 y_pos = bar.get_y() - 0.08
                 va = "bottom"
                 colour_for_text = INK
-                fontsize = 8.8
+                fontsize = 10.3
             ax.text(
                 x_pos, y_pos,
                 str(value), ha=ha, va=va,
@@ -417,19 +418,22 @@ def stagewise_outcomes():
         left += counts[:, index]
 
     ax.set_yticks(y)
-    ax.set_yticklabels([row[0] for row in rows], fontsize=9.2)
+    row_labels = [row[0].replace("Title-aware neural ", "Title-aware neural\n")
+                  .replace("Section filter + BGE selector", "Section filter\n+ BGE selector")
+                  .replace("Title + paragraph BM25", "Title + paragraph\nBM25")
+                  for row in rows]
+    ax.set_yticklabels(row_labels, fontsize=10.0)
     ax.invert_yaxis()
     ax.set_xlim(0, 344)
     ax.set_xlabel("Test questions (each row totals 344)", fontsize=10.4)
-    ax.set_title("Stage-wise end-to-end outcomes", fontsize=11.8, color=INK, pad=10)
     ax.grid(axis="x", color=GRID, linewidth=0.7, alpha=0.85)
     ax.set_axisbelow(True)
-    ax.tick_params(axis="x", labelsize=9.0, colors=INK)
+    ax.tick_params(axis="x", labelsize=10.2, colors=INK)
     ax.spines[["top", "right", "left"]].set_visible(False)
     ax.spines["bottom"].set_color("#AAB4BB")
     ax.legend(
-        loc="upper center", bbox_to_anchor=(0.5, -0.24), ncol=2,
-        frameon=False, fontsize=9.0, columnspacing=1.5, handlelength=1.5,
+        loc="upper center", bbox_to_anchor=(0.28, -0.21), ncol=2,
+        frameon=False, fontsize=10.1, columnspacing=1.1, handlelength=1.5,
     )
     fig.subplots_adjust(left=0.31, right=0.98, bottom=0.25, top=0.89)
     save(fig, "22_stagewise_outcomes")

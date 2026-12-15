@@ -19,12 +19,13 @@ text explicitly states otherwise.
 | UK-StatuteCorpus external retrieval validation | `results/experiments/retrieval/runs/uk_statutecorpus_external_v1/summary.json` (canonical completed run; protocol and generator: `docs/RETRIEVAL_EXTERNAL_VALIDATION_PROTOCOL.md`, `scripts/04_retrieval/uk_statutecorpus_external_validation.py`) |
 | Modern BGE ranking and per-query validation | `results/experiments/retrieval/runs/modern_bge_extension_v1/PUBLIC_VALIDATION_REPORT.json` (validator: `scripts/04_retrieval/validate_modern_bge_results.py`; optional strict embedding-cache checks use `--require-embeddings`) |
 | Human-audit agreement, consensus counts, and manuscript tables | `outputs/human_validation_report/anonymized_item_labels.jsonl` and `outputs/human_validation_report/manuscript_summary.json` (public validator: `scripts/04_retrieval/validate_public_human_audit.py`) |
-| Figures 1 and 4 (files `01` and `23`) | `scripts/08_figures/make_retrieval_mechanism_figures.py` (current two-panel overview and citation intervention) |
-| Figures 2, 3, and 5 (files `21`, `22`, and `20`) | `scripts/08_figures/make_retrieval_paper_analysis_figures.py` (retrieval progression, stage-wise outcomes, and exploratory per-Act correlations; its main command also delegates Figures 1 and 4 to the current mechanism generator) |
+| Dataset statistics and overlap rules | `scripts/04_retrieval/audit_dataset_statistics.py` and `results/experiments/retrieval/manuscript_audit/dataset_statistics_audit.json` |
+| Figures 1 and 5 (files `01` and `23`) | `scripts/08_figures/make_retrieval_mechanism_figures.py` draws the overview and reference intervention. |
+| Figure 2 (`pipeline_case.pdf`) | `scripts/08_figures/make_retrieval_pipeline_case_figure.py` illustrates test question `pat_v2_000642`. |
+| Figures 3 and 4 (files `21` and `22`) | `scripts/08_figures/make_retrieval_paper_analysis_figures.py` draws the retrieval comparison and stage-wise outcomes. |
 
-The figure generator loads the canonical JSON files and asserts the headline
-values before writing the PDF and PNG. The manuscript should not be updated
-from stale reports or manually transcribed alternatives.
+The analysis figure script also generates Figures 1 and 5 and the
+supplementary plot `20`. Only the five numbered figures appear in the paper.
 
 ## Headline retrieval invariants
 

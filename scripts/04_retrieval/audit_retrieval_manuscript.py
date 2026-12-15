@@ -160,9 +160,10 @@ def main():
     check('unresolved citation keys', len(missing), 0)
     def table_rows(label):
         block = next(b for b in re.findall(r'\\begin\{table\}.*?\\end\{table\}', tex, re.S) if '\\label{' + label + '}' in b)
-        tabular = re.search(r'\\begin\{tabular\}(.*?)\\end\{tabular\}', block, re.S).group(1)
+        tabular = re.search(r'\\begin\{(tabularx?)\}(.*?)\\end\{\1\}', block, re.S).group(2)
         result = []
-        for line in tabular.splitlines():
+        # A table row can span several source lines, including between numeric cells.
+        for line in tabular.split(r'\\'):
             if '&' not in line:
                 continue
             values = []
@@ -276,21 +277,41 @@ def main():
     compare_table('tab:uk_external_retrieval', uk_expected)
     subgroups = load('runs/uk_reference_followup_v1/summary.json')['G2_existing_ranking_subgroups']
     compare_table('tab:uk_reference_subgroups', [[subgroups[g][s][m] for g in ['supported_resolved_reference', 'no_recognised_reference'] for m in ['recall@5_pct', 'ndcg@10_pct']] for s in uk_summary['systems']])
-    qa = load('retrieval_qa_report.json')
-    compare_table('tab:citation_specified', [[r[k] for k in ['n', 'gold_em_pct', 'gold_f1_pct', 'bm25_top5_em_pct', 'bm25_top5_f1_pct']] for r in qa['question_type_results'].values()] + [[344, qa['results'][0]['em_pct'], qa['results'][0]['f1_pct'], qa['results'][3]['em_pct'], qa['results'][3]['f1_pct']]])
-    robustness = load('citation_template_classifier_robustness.json')
-    compare_table('tab:classifier_continuous', [[r['n'], r['bm25_end_to_end_f1_pct']] for r in robustness['continuous_residual_token_analysis']])
+    # The classifier CSV records hits from the earlier corpus order. Use the
+    # released corpus order for both the overall and within-Act recall columns.
+    bm25_hits = {q['id']: source in ranked[:5]
+                 for q, source, ranked in zip(test, gold, rankings['paragraph_only'])}
     with (BASE / 'citation_template_classifier_audit.csv').open(encoding='utf-8-sig', newline='') as stream:
         classifier_rows = list(csv.DictReader(stream))
+    check('classifier row count', len(classifier_rows), len(test))
+    check('classifier ID mismatches', len(set(bm25_hits) ^ {r['question_id'] for r in classifier_rows}), 0)
+
+    def group_recall(rows):
+        return 100 * statistics.fmean(bm25_hits[row['question_id']] for row in rows)
+
+    qa = load('retrieval_qa_report.json')
+    question_classes = ['citation-template-only', 'lexically-content-bearing']
+    group_results = []
+    for question_class in question_classes:
+        subset = [row for row in classifier_rows if row['assigned_class'] == question_class]
+        saved_group = qa['question_type_results'][question_class]
+        check('classifier group size/' + question_class, len(subset), saved_group['n'])
+        group_results.append([len(subset), saved_group['gold_em_pct'], saved_group['gold_f1_pct'],
+                              group_recall(subset), saved_group['bm25_top5_em_pct'], saved_group['bm25_top5_f1_pct']])
+    group_results.append([len(test), qa['results'][0]['em_pct'], qa['results'][0]['f1_pct'],
+                          group_recall(classifier_rows), qa['results'][3]['em_pct'], qa['results'][3]['f1_pct']])
+    compare_table('tab:citation_specified', group_results)
+    robustness = load('citation_template_classifier_robustness.json')
+    compare_table('tab:classifier_continuous', [[r['n'], r['bm25_end_to_end_f1_pct']] for r in robustness['continuous_residual_token_analysis']])
     within_act_expected = []
     for act in ['copyright_act', 'gi_act', 'patent_act', 'semiconductor_layout_design_act', 'trademark_act']:
         values = []
-        for question_class in ['citation-template-only', 'lexically-content-bearing']:
+        for question_class in question_classes:
             subset = [row for row in classifier_rows
                       if row['act'] == act and row['assigned_class'] == question_class]
             values.extend([
                 len(subset),
-                100 * statistics.fmean(float(row['bm25_recall_at_5']) for row in subset),
+                group_recall(subset),
                 statistics.fmean(float(row['bm25_end_to_end_f1_pct']) for row in subset),
             ])
         within_act_expected.append(values)

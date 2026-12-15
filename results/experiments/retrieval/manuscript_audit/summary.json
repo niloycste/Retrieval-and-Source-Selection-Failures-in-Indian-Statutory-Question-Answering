@@ -181489,6 +181489,30 @@
       "passed": true
     },
     {
+      "name": "classifier row count",
+      "actual": 344,
+      "expected": 344,
+      "passed": true
+    },
+    {
+      "name": "classifier ID mismatches",
+      "actual": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "classifier group size/citation-template-only",
+      "actual": 177,
+      "expected": 177,
+      "passed": true
+    },
+    {
+      "name": "classifier group size/lexically-content-bearing",
+      "actual": 167,
+      "expected": 167,
+      "passed": true
+    },
+    {
       "name": "tab:citation_specified/row count",
       "actual": 3,
       "expected": 3,
@@ -181496,8 +181520,8 @@
     },
     {
       "name": "tab:citation_specified/0/column count",
-      "actual": 5,
-      "expected": 5,
+      "actual": 6,
+      "expected": 6,
       "passed": true
     },
     {
@@ -181526,14 +181550,20 @@
     },
     {
       "name": "tab:citation_specified/0/4",
+      "actual": 0.0,
+      "expected": 0.0,
+      "passed": true
+    },
+    {
+      "name": "tab:citation_specified/0/5",
       "actual": 17.59,
       "expected": 17.59,
       "passed": true
     },
     {
       "name": "tab:citation_specified/1/column count",
-      "actual": 5,
-      "expected": 5,
+      "actual": 6,
+      "expected": 6,
       "passed": true
     },
     {
@@ -181556,20 +181586,26 @@
     },
     {
       "name": "tab:citation_specified/1/3",
+      "actual": 46.71,
+      "expected": 46.71,
+      "passed": true
+    },
+    {
+      "name": "tab:citation_specified/1/4",
       "actual": 21.56,
       "expected": 21.56,
       "passed": true
     },
     {
-      "name": "tab:citation_specified/1/4",
+      "name": "tab:citation_specified/1/5",
       "actual": 47.17,
       "expected": 47.17,
       "passed": true
     },
     {
       "name": "tab:citation_specified/2/column count",
-      "actual": 5,
-      "expected": 5,
+      "actual": 6,
+      "expected": 6,
       "passed": true
     },
     {
@@ -181592,12 +181628,18 @@
     },
     {
       "name": "tab:citation_specified/2/3",
+      "actual": 22.67,
+      "expected": 22.67,
+      "passed": true
+    },
+    {
+      "name": "tab:citation_specified/2/4",
       "actual": 10.47,
       "expected": 10.47,
       "passed": true
     },
     {
-      "name": "tab:citation_specified/2/4",
+      "name": "tab:citation_specified/2/5",
       "actual": 31.95,
       "expected": 31.95,
       "passed": true
@@ -181904,8 +181946,8 @@
     },
     {
       "name": "tab:within_act_question_groups/4/4",
-      "actual": 45.71,
-      "expected": 45.71,
+      "actual": 42.86,
+      "expected": 42.86,
       "passed": true
     },
     {

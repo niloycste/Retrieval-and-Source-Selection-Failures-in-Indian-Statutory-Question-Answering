@@ -1,4 +1,4 @@
-\begin{thebibliography}{45}
+\begin{thebibliography}{43}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{{#1}}
 \providecommand{\urlprefix}{URL }
@@ -11,7 +11,7 @@
 Afane M, Hariri E, Ouyang D, et~al (2026) Benchmarking {Legal} {RAG}: {The}
   {Promise} and {Limits} of {AI} {Statutory} {Surveys}. In: Proceedings of the
   2026 {Symposium} on {Computer} {Science} and {Law} ({CSLAW} '26). Association
-  for Computing Machinery, \doi{10.1145/3788646.3789533}
+  for Computing Machinery, pp 101--125, \doi{10.1145/3788646.3789533}
 
 \bibitem[{Akarajaradwong et~al.(2025)Akarajaradwong, Pothavorn,
   Chaksangchaichot, Tasawong, Nopparatbundit, Pratai, and
@@ -29,10 +29,8 @@ Alshehri AS, Eken C, Bencomo N, et~al (2026) Neural reranking for {UK}
   statutory retrieval: Provision-level evaluation and an open distilled model.
   Artificial Intelligence and Law pp 1--31. \doi{10.1007/s10506-025-09501-6}
 
-\bibitem[{Anonymous(2026)}]{anonymous2026indiciprqa}
-Anonymous (2026) {IndicIPR-QA}: A benchmark for extractive question answering
-  on indian {IPR} laws. In: Proceedings of {IEEE DSAA} 2026, accepted;
-  forthcoming. Author details withheld for double-anonymous review
+\bibitem[{{Anonymous}(2026)}]{anonymous2026indiciprqa}
+{Anonymous} (2026) Reference withheld for double-anonymous review
 
 \bibitem[{Chae et~al.(2026)Chae, Yeom, Park, Bae, Jang, Jin, Jang, and
   Kim}]{chaeStructureAwareStatuteQA2026}
@@ -46,7 +44,7 @@ Chae K, Yeom J, Park J, et~al (2026) Evaluating structure-aware retrieval and
 \bibitem[{Chalkidis et~al.(2020)Chalkidis, Fergadiotis, Malakasiotis, Aletras,
   and Androutsopoulos}]{chalkidis2020legalbert}
 Chalkidis I, Fergadiotis M, Malakasiotis P, et~al (2020) {LEGAL-BERT}: The
-  muppets straight out of law school. In: Findings of the Association for
+  {Muppets} straight out of law school. In: Findings of the Association for
   Computational Linguistics: EMNLP 2020. Association for Computational
   Linguistics, pp 2898--2904, \doi{10.18653/v1/2020.findings-emnlp.261},
   \urlprefix\url{https://aclanthology.org/2020.findings-emnlp.261/}
@@ -70,10 +68,11 @@ Chen A, Yao F, Zhao X, et~al (2023) {EQUALS}: A real-world dataset for legal
 
 \bibitem[{Chen et~al.(2024)Chen, Xiao, Zhang, Luo, Lian, and
   Liu}]{chenM3Embedding2024}
-Chen J, Xiao S, Zhang P, et~al (2024) {M3-Embedding}: Multi-linguality,
+Chen J, Xiao S, Zhang P, et~al (2024) {M}3-embedding: Multi-linguality,
   multi-functionality, multi-granularity text embeddings through self-knowledge
-  distillation. In: Findings of the Association for Computational Linguistics:
-  ACL 2024. Association for Computational Linguistics, pp 2318--2335,
+  distillation. In: Ku LW, Martins A, Srikumar V (eds) Findings of the
+  {A}ssociation for {C}omputational {L}inguistics: {ACL} 2024. Association for
+  Computational Linguistics, Bangkok, Thailand, pp 2318--2335,
   \doi{10.18653/v1/2024.findings-acl.137},
   \urlprefix\url{https://aclanthology.org/2024.findings-acl.137/}
 
@@ -89,7 +88,7 @@ Cohen J (1968) Weighted kappa: Nominal scale agreement with provision for
 \bibitem[{Cormack et~al.(2009)Cormack, Clarke, and
   B{\"u}ttcher}]{cormack2009rrf}
 Cormack GV, Clarke CLA, B{\"u}ttcher S (2009) Reciprocal rank fusion
-  outperforms condorcet and individual rank learning methods. In: Proceedings
+  outperforms {Condorcet} and individual rank learning methods. In: Proceedings
   of the 32nd International ACM SIGIR Conference on Research and Development in
   Information Retrieval. Association for Computing Machinery, pp 758--759,
   \doi{10.1145/1571941.1572114}
@@ -129,9 +128,9 @@ Han J, Burgess P, Shareghi E (2026) Legal citation prediction with {LLM}s: a
 
 \bibitem[{Hendrycks et~al.(2021)Hendrycks, Burns, Chen, and
   Ball}]{hendrycksCUADExpertAnnotatedNLP2021}
-Hendrycks D, Burns C, Chen A, et~al (2021) {CUAD}: {An} {Expert}-{Annotated}
-  {NLP} {Dataset} for {Legal} {Contract} {Review}. In: Advances in Neural
-  Information Processing Systems,
+Hendrycks D, Burns C, Chen A, et~al (2021) {CUAD}: An expert-annotated {NLP}
+  dataset for legal contract review. In: Proceedings of the Neural Information
+  Processing Systems Track on Datasets and Benchmarks,
   \urlprefix\url{https://openreview.net/forum?id=7l1Ygs3Bamw}
 
 \bibitem[{Joshi et~al.(2024)Joshi, Paul, Sharma, Goyal, Ghosh, and
@@ -166,7 +165,7 @@ Karpukhin V, Oguz B, Min S, et~al (2020) Dense {Passage} {Retrieval} for
   et~al.}]{kwiatkowskiNaturalQuestionsBenchmark2019}
 Kwiatkowski T, Palomaki J, Redfield O, et~al (2019) Natural {Questions}: {A}
   {Benchmark} for {Question} {Answering} {Research}. Transactions of the
-  Association for Computational Linguistics 7:452--466.
+  Association for Computational Linguistics 7:453--466.
   \doi{10.1162/tacl_a_00276},
   \urlprefix\url{https://aclanthology.org/Q19-1026/}
 
@@ -189,8 +188,7 @@ Lewis P, Perez E, Piktus A, et~al (2020) Retrieval-{Augmented} {Generation} for
 \bibitem[{Li et~al.(2026)Li, Xie, Kang, Gong, Wu, and Yang}]{li2026legalmalr}
 Li Y, Xie M, Kang G, et~al (2026) {LegalMALR}: Multi-agent query understanding
   and {LLM}-based reranking for {Chinese} statute retrieval. Artificial
-  Intelligence and Law \doi{10.1007/s10506-026-09541-6},
-  \urlprefix\url{https://doi.org/10.1007/s10506-026-09541-6}
+  Intelligence and Law \doi{10.1007/s10506-026-09541-6}
 
 \bibitem[{Louis and Spanakis(2022)}]{louisSpanakisBSARD2022}
 Louis A, Spanakis G (2022) A statutory article retrieval dataset in {French}.
@@ -222,10 +220,10 @@ Malik V, Sanjay R, Nigam SK, et~al (2021) {ILDC} for {CJPE}: {Indian} {Legal}
 
 \bibitem[{Nguyen et~al.(2025)Nguyen, Nguyen, and
   Nguyen}]{nguyen2025retrievereviserefine}
-Nguyen C, Nguyen P, Nguyen LM (2025) Retrieve--revise--refine: A novel
+Nguyen C, Nguyen P, Nguyen LM (2025) Retrieve–revise–refine: A novel
   framework for retrieval of concise entailing legal article set. Information
   Processing \& Management 62(1):103949. \doi{10.1016/j.ipm.2024.103949},
-  \urlprefix\url{https://doi.org/10.1016/j.ipm.2024.103949}
+  \urlprefix\url{https://www.sciencedirect.com/science/article/pii/S030645732400308X}
 
 \bibitem[{Nigam et~al.(2025)Nigam, Balaramamahanthi, Mishra
   et~al.}]{nigamNyayaAnumanaINLegalLlamaLargest2025}
@@ -241,8 +239,7 @@ Nigam SK, Balaramamahanthi DP, Mishra S, et~al (2025) {NyayaAnumana} and
   Bhattacharya}]{nigam2026ailqa}
 Nigam SK, Mishra SK, Shallum N, et~al (2026) {AILQA}: Evaluating {AI}-driven
   legal question answering systems for the {Indian} legal system. Artificial
-  Intelligence and Law pp 1--33. \doi{10.1007/s10506-026-09537-2}, published
-  online 24 August 2026
+  Intelligence and Law \doi{10.1007/s10506-026-09537-2}
 
 \bibitem[{Noce et~al.(2026)Noce, Colla, Doust, De~Mattei, and
   Bacciu}]{noceJuriFindITItalian2026}
@@ -259,17 +256,10 @@ van Opijnen M, Santos C (2017) On the concept of relevance in legal information
 
 \bibitem[{Paul et~al.(2023)Paul, Mandal, Goyal, and Ghosh}]{paul2023pre}
 Paul S, Mandal A, Goyal P, et~al (2023) Pre-trained language models for the
-  legal domain: A case study on indian law. In: Proceedings of the Nineteenth
+  legal domain: A case study on {Indian} law. In: Proceedings of the Nineteenth
   International Conference on Artificial Intelligence and Law. Association for
   Computing Machinery, New York, NY, USA, ICAIL '23, pp 187--196,
   \doi{10.1145/3594536.3595165}
-
-\bibitem[{Pipitone and Houir~Alami(2024)}]{pipitone2024legalbenchrag}
-Pipitone N, Houir~Alami G (2024) {LegalBench-RAG}: A benchmark for
-  retrieval-augmented generation in the legal domain.
-  \doi{10.48550/arXiv.2408.10343},
-  \urlprefix\url{https://arxiv.org/abs/2408.10343},
-  {\href{https://arxiv.org/abs/2408.10343}{{arXiv:2408.10343}}}
 
 \bibitem[{Rajpurkar et~al.(2016)Rajpurkar, Zhang, Lopyrev, and
   Liang}]{rajpurkarSQuAD100000Questions2016}
@@ -324,14 +314,6 @@ Yang Z, Qi P, Zhang S, et~al (2018) {HotpotQA}: {A} {Dataset} for {Diverse},
   {Empirical} {Methods} in {Natural} {Language} {Processing}. Association for
   Computational Linguistics, pp 2369--2380, \doi{10.18653/v1/D18-1259},
   \urlprefix\url{https://aclanthology.org/D18-1259/}
-
-\bibitem[{Zhao et~al.(2026)Zhao, Taranukhin, Cui, Aikenhead, and
-  Shwartz}]{zhao2026canlegalragbench}
-Zhao E, Taranukhin M, Cui W, et~al (2026) {CanLegalRAGBench}: Evaluating
-  retrieval-augmented generation on {Canadian} case law.
-  \doi{10.48550/arXiv.2605.30497},
-  \urlprefix\url{https://arxiv.org/abs/2605.30497},
-  {\href{https://arxiv.org/abs/2605.30497}{{arXiv:2605.30497}}}
 
 \bibitem[{Zheng et~al.(2025)Zheng, Guha, Arifov
   et~al.}]{zhengReasoningFocusedLegalRetrieval2025}

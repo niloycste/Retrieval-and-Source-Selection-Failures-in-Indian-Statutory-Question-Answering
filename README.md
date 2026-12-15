@@ -2,7 +2,7 @@
 
 # ⚖️ Retrieval and Source Selection in Statutory QA
 
-### Beyond Answer Extraction: Diagnosing Retrieval and Source Selection Failures in Indian Statutory Question Answering
+### Beyond Answer Extraction: Diagnosing Retrieval and Source Selection Failures in Indian IPR Statutory Question Answering
 
 [![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)](#quick-start)
 [![Task: Statutory QA](https://img.shields.io/badge/Task-Statutory%20Extractive%20QA-2563EB)](#research-at-a-glance)
@@ -197,6 +197,7 @@ Run these commands from the repository root after completing the
 
 ```powershell
 python verify_release.py
+python scripts/04_retrieval/audit_dataset_statistics.py
 python scripts/04_retrieval/audit_retrieval_manuscript.py
 python scripts/04_retrieval/audit_retrieval_bibliography.py
 python scripts/04_retrieval/validate_public_human_audit.py
@@ -215,21 +216,17 @@ the optional embedding caches, add `--require-embeddings` for the deeper array
 shape, finiteness, and normalisation checks. These are artifact audits, not
 independent legal validation.
 
-#### 2. Regenerate the analysis figures
+#### 2. Regenerate the figures
 
 ```powershell
 python scripts/08_figures/make_retrieval_paper_analysis_figures.py
+python scripts/08_figures/make_retrieval_pipeline_case_figure.py
 ```
 
-This writes the generated PDF and PNG figures to
-`papers/retrieval_reference/plots/` and asserts their headline inputs before
-rendering. The manuscript's pipeline figure, `plots/pipeline1.png`, is a curated
-source asset included in the release rather than a programmatically generated
-chart. To regenerate the unused archived alternative diagram, run:
-
-```powershell
-python scripts/08_figures/make_retrieval_decoder_diagram.py
-```
+The first command checks the reported values and generates Figures 1, 3, 4
+and 5 under `papers/retrieval_reference/plots/`. The second draws the
+Section 77 example in Figure 2 as [a vector PDF](papers/retrieval_reference/plots/pipeline_case.pdf).
+The diagram above (`pipeline1.png`) shows the same case in a horizontal layout.
 
 #### 3. Compile the manuscript
 
@@ -386,7 +383,7 @@ with the manuscript:
 @unpublished{anonymous2026retrieval,
   author = {Anonymous},
   title = {Beyond Answer Extraction: Diagnosing Retrieval and Source Selection
-           Failures in Indian Statutory Question Answering},
+           Failures in Indian IPR Statutory Question Answering},
   year = {2026},
   note = {Manuscript under double-anonymous review}
 }
