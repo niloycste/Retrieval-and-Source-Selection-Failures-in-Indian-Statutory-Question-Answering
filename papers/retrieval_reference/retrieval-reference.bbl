@@ -1,4 +1,4 @@
-\begin{thebibliography}{43}
+\begin{thebibliography}{44}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{{#1}}
 \providecommand{\urlprefix}{URL }
@@ -31,6 +31,11 @@ Alshehri AS, Eken C, Bencomo N, et~al (2026) Neural reranking for {UK}
 
 \bibitem[{{Anonymous}(2026)}]{anonymous2026indiciprqa}
 {Anonymous} (2026) Reference withheld for double-anonymous review
+
+\bibitem[{Butler and Butler(2026)}]{butler2026legalragbench}
+Butler AR, Butler U (2026) {Legal RAG Bench}: an end-to-end benchmark for legal
+  {RAG}. {arXiv} preprint, \doi{10.48550/arXiv.2603.01710},
+  \urlprefix\url{https://arxiv.org/abs/2603.01710}
 
 \bibitem[{Chae et~al.(2026)Chae, Yeom, Park, Bae, Jang, Jin, Jang, and
   Kim}]{chaeStructureAwareStatuteQA2026}

@@ -220,13 +220,12 @@ independent legal validation.
 
 ```powershell
 python scripts/08_figures/make_retrieval_paper_analysis_figures.py
-python scripts/08_figures/make_retrieval_pipeline_case_figure.py
 ```
 
-The first command checks the reported values and generates Figures 1, 3, 4
-and 5 under `papers/retrieval_reference/plots/`. The second draws the
-Section 77 example in Figure 2 as [a vector PDF](papers/retrieval_reference/plots/pipeline_case.pdf).
-The diagram above (`pipeline1.png`) shows the same case in a horizontal layout.
+This command checks the reported values and generates Figures 1, 3, 4
+and 5 under `papers/retrieval_reference/plots/`. Figure 2 uses the supplied
+[Section 77 diagram](papers/retrieval_reference/plots/pipeline1.png) shown above.
+Keep this PNG in the plots folder when compiling the manuscript.
 
 #### 3. Compile the manuscript
 

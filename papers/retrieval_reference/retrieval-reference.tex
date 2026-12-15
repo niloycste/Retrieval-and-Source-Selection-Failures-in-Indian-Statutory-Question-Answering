@@ -104,7 +104,6 @@
 \usepackage{algorithm}
 \usepackage{algpseudocode}
 \usepackage{placeins}
-\usepackage{pdflscape}% Rotate landscape pages correctly in PDF viewers.
 \usepackage{xurl}% Allow long bibliography URLs to wrap within the margins.
 \hypersetup{hypertexnames=false}
 \usepackage{tabularx}
@@ -128,31 +127,38 @@ Statutory Question Answering}
 
 %% ============================================================
 \abstract{
-Overall answer scores can hide where a statutory question answering
-system fails. We evaluated retrieval, source selection, and answer
-extraction separately using a fixed reader and 344 test questions
-from IndicIPR-QA, a benchmark covering seven Indian intellectual
-property Acts. We measured answer overlap using the harmonic mean
-of token precision and recall (F1). F1 fell from 87.37 with the
-annotated paragraph to 31.95 when the lexical ranking method BM25
-retrieved five passages using paragraph text alone. In an exploratory
-analysis, 177 questions had no words left after we removed statutory
-references and common question words. For all 177 original questions,
-paragraph-only BM25 missed the annotated paragraph in the top five.
-Across the test set, adding section titles raised the share of
-questions for which BM25 retrieved the annotated paragraph in the
-top five (recall@5) from 22.67\% to 56.98\%. Neural retrieval and
-reranking with titles achieved 83.72\% recall@5. Section filtering
-achieved 86.34\% recall@5 and 57.99 F1, but the reader selected the
-annotated paragraph for only 50.87\% of questions. A separate
-reranker using titles and paragraph text raised this rate to 56.40\%.
-In an audit of 80 cases, reviewers judged three of 20 exact matches
-from the annotated source incorrect. They also judged 17 of 40
-answers from other sources correct. In a separate
-retrieval evaluation on UK StatuteCorpus, the best system tested
-retrieved 32.00\% of labelled relevant passages in its top five
-results. These findings support evaluating each stage separately
-and assessing legal adequacy alongside benchmark agreement.
+Retrieval-based extractive statutory question answering
+involves retrieving relevant legal information, selecting
+a supporting passage, and extracting an answer. However,
+overall answer scores can hide failures at individual
+stages. This study examines these failures using
+IndicIPR-QA, an extractive question answering benchmark
+covering seven Indian intellectual property Acts.
+Retrieval, source selection, and answer extraction are
+evaluated separately using a fixed reader and 344 test
+questions. The token-level F1 score decreases from 87.37
+when the annotated paragraph is provided to 31.95 with
+paragraph-only BM25 top-five retrieval. An exploratory
+analysis shows that BM25 fails to retrieve the annotated
+paragraph within the top five for all 177 questions with
+no remaining tokens after removing statutory references
+and question-frame words for analysis. Adding section
+titles increases recall@5 from 22.67\% to 56.98\%, while
+section filtering achieves 86.34\% recall@5 and an F1
+score of 57.99. A title-aware neural retrieval and
+reranking pipeline achieves 83.72\% recall@5. Despite
+improved retrieval, the reader selects the annotated
+paragraph for only 50.87\% of questions under section
+filtering. An independent BGE source selector increases
+this to 56.40\%. In a human audit of 80 sampled cases,
+reviewers judge some exact answer matches incorrect and
+some answers from non-annotated sources correct. A
+retrieval-only evaluation on UK StatuteCorpus Eval100
+achieves a maximum recall@5 of 32.00\% among the tested
+systems. These findings highlight the importance of
+evaluating retrieval, source selection, answer extraction,
+and assessed legal adequacy separately in statutory
+question answering.
 }
 
 
@@ -169,21 +175,55 @@ Statutory retrieval, Indian IPR law, Statutory references}
 
 \section{Introduction}\label{sec:intro}
 
-A statutory question answering (QA) system aims to identify the relevant legal provision and extract the information needed to answer a question. However, finding the appropriate provision is not always straightforward. Statutes are organised into Acts, sections, subsections, and clauses. Different provisions may contain similar wording. A passage that differs from the annotated source in a benchmark may still be relevant under another legal interpretation. Legal relevance therefore depends on the task and the intended use of the information \citep{van2017concept,vsavelka2022legal}.
+``In Section 15, what does clause (d) say?'' This question from
+IndicIPR-QA names a section and a clause but leaves out the Act.
+The benchmark links the question to a paragraph in the Trade Marks
+Act. Given that paragraph, the reader reproduces the annotated
+answer exactly.
 
-When the annotated paragraph is provided, the reader only needs to extract the answer. In a full QA pipeline, the system must first retrieve candidate paragraphs, select a source, and extract an answer from it. A failure in any of these stages can affect the final answer, even when the reader performs well with the annotated paragraph.
+When the system has to find the paragraph, the outcome changes.
+BM25 searches the paragraph text alone and misses the annotated
+paragraph in its top five results. The same reader then extracts
+an answer from the Patents Act
+(Appendix~\ref{sec:qualitative}, case~(c)). This example illustrates
+a difficulty in statutory question answering (QA). Several Acts can
+have a Section~15. Words such as ``trade marks'' could help the
+system distinguish between them, but the question provides no such
+clue.
 
-The wording of a question may also affect retrieval. Some questions contain descriptive words that indicate the information being sought, while others mainly refer to sections or clauses. For example, a question such as ``What is stated under Section 14?'' provides a section number but does not identify the Act or describe the legal topic. Since the same section number may appear in several Acts, the retrieval system may find multiple candidate paragraphs. Descriptive words can help distinguish between these candidates, whereas a section reference alone may not be sufficient to identify the intended provision.
+This study examines how often these problems arise in IndicIPR-QA,
+a benchmark of 4,462 extractive question--answer pairs from seven
+Indian intellectual property Acts \citep{anonymous2026indiciprqa}.
+The same reader, \fixedreader{}, answers the 344 test questions in
+two settings. In the first, it receives the annotated paragraph.
+In the second, it must choose a paragraph from the retrieved
+candidates and extract an answer from it.
 
-An overall QA score cannot explain where an error occurs in the pipeline. This paper therefore distinguishes three types of failure. A retrieval failure occurs when the annotated paragraph is absent from the candidate pool. A source-selection failure occurs when the annotated paragraph is available, but the system selects a different paragraph. An answer-extraction failure occurs when the annotated paragraph is selected, but the predicted answer does not exactly match the annotated answer after normalisation. These definitions measure agreement with the benchmark rather than legal correctness. They do not establish which provision legally governs the question or exclude other relevant provisions.
+An answer score alone cannot show where the system went wrong.
+A \emph{retrieval failure} occurs when the candidate pool lacks the
+annotated paragraph. A \emph{source-selection failure} occurs when
+the system retrieves that paragraph but chooses another. If the
+system selects the annotated paragraph, a mismatch between the
+predicted and annotated answers after normalisation counts as an
+\emph{answer-extraction failure}.
 
-This study uses IndicIPR-QA, a benchmark containing 4,462 extractive question-answer pairs from seven Indian intellectual property Acts \citep{anonymous2026indiciprqa}. The fixed \fixedreader{} reader performs well when the annotated paragraph is provided, but its performance decreases when BM25 retrieves candidates using paragraph text alone. This gap motivates a separate analysis of retrieval, source selection, and answer extraction.
+These definitions measure agreement with a benchmark. Legal relevance
+also depends on the task and the intended use of the information
+\citep{van2017concept,vsavelka2022legal}. When a question leaves the
+Act unspecified, another provision may support a plausible answer.
+Two law graduate students therefore assessed the relevance of the
+selected sources and the adequacy of the answers in 80 sampled cases.
+The audit describes those cases and does not estimate the legal
+error rate for the full test set.
 
-The experiments compare paragraph-only and title-aware retrieval, section matching, and changes to statutory references while keeping the reader fixed. Additional controls examine the effects of passage representation, candidate-pool size, and ranking. Section filtering is used as a diagnostic method to improve access to the annotated paragraph and investigate the remaining source-selection failures. It also helps examine retrieval difficulties when section numbers occur in multiple Acts. Section filtering is not presented as an optimal retrieval method.
+The opening question contains little beyond its section and clause
+references. To identify similar questions, a text rule removes
+recognised statutory references and common question-frame words
+from a fixed list. Questions with no remaining tokens form the
+\emph{zero-residual} group. This rule only determines group
+membership. BM25 receives the original questions for retrieval.
 
-To examine the legal significance of these failures, two law graduate students assessed 80 sampled cases. The audit examines whether agreement with the benchmark reflects the assessed relevance of the selected source and the adequacy of the predicted answer. It does not estimate legal-error rates for the full test set. Content-based retrieval is also evaluated on UK StatuteCorpus Eval100 to examine retrieval performance outside the Indian benchmark. This external comparison covers retrieval only and does not repeat the section-filtering, source-selection, or answer-extraction analysis.
-
-Based on these problems, this study addresses three research questions:
+This paper addresses three research questions.
 
 \begin{description}
 
@@ -204,175 +244,189 @@ retrieval and subsequent source selection?
 
 \end{description}
 
-The main contributions of this work are as follows:
-
+\begin{samepage}
+An earlier conference paper \citep{anonymous2026indiciprqa}
+introduced the IndicIPR-QA benchmark and reported baseline
+results for extractive question answering. The present
+study uses the same dataset and extends the evaluation
+by examining retrieval, source selection, and answer
+extraction separately under a fixed reader. Additional
+experiments investigate statutory references, passage
+structure, neural reranking, and cross-Act ambiguity.
+The study also includes robustness checks, a separate
+human evaluation of source relevance and answer adequacy,
+and an external retrieval evaluation on UK legislation.\par\nopagebreak[4]
+\noindent The study makes three contributions.
 \begin{enumerate}
+    \item \emph{Tracing errors through the QA pipeline (RQ1).}
+    Answer F1 falls from 87.37 with the annotated paragraph to 31.95
+    with the top five passages from paragraph-only BM25. For both
+    section filtering and title-aware neural retrieval, the analysis
+    compares how often the reader and an independent BGE selector
+    choose the annotated paragraph from the same candidates.
 
-   \item \emph{Stage-wise analysis of statutory question answering (RQ1).}
-This study evaluates retrieval, source selection, and answer
-extraction separately while keeping the extractive reader fixed.
-The results show that F1 drops from 87.37 when the annotated
-paragraph is used to 31.95 when paragraph-only BM25 top-five
-retrieval is used. The study also compares source selection
-by the reader with an independent BGE selector. This comparison
-helps identify errors that cannot be seen from overall answer
-scores alone.
+    \item \emph{Linking question wording to retrieval (RQ2).}
+    In this exploratory analysis, recall@5 for paragraph-only BM25
+    is 0.00\% for the 177 zero-residual questions and 46.71\% for
+    the 167 questions with at least one remaining token.
+    Further checks compare the groups within individual Acts and
+    examine how changing the token threshold affects answer F1.
 
-\item \emph{Exploratory analysis of question wording (RQ2).}
-A text-based grouping method is used to study how question
-wording relates to retrieval performance. For this analysis,
-recognised statutory references and common question-frame
-words are removed. After this step, 177 questions have no
-remaining tokens, while 167 questions still have some tokens.
-Paragraph-only BM25 achieves a recall@5 of 0.00\% and
-46.71\% for these two groups, respectively. We also compare
-retrieval within individual Acts and examine how changing the
-grouping threshold affects answer F1.
-
-\item \emph{Controlled analysis of statutory references and
-passage structure (RQ3).}
-The experiments examine how statutory references, section
-titles, and candidate-pool restriction affect retrieval and
-source selection. Section filtering achieves a recall@5 of
-86.34\%. However, the reader selects the annotated paragraph
-for only 50.87\% of all test questions. The analysis also
-shows that repeated section numbers across different Acts
-can create confusion during retrieval. Section filtering is
-used to study these retrieval problems, not as a general
-solution to them.
+    \item \emph{Testing the role of statutory references (RQ3).}
+    The experiments vary the references in questions and test the
+    effects of section titles, candidate-pool size, and ranking.
+    Section filtering brings the annotated paragraph into the top
+    five for 86.34\% of all test questions, but the reader selects
+    it for only 50.87\%. In this work, section filtering serves as
+    a diagnostic tool for examining how the reader chooses between
+    passages when several Acts share a section number.
 \end{enumerate}
+\end{samepage}
 
-
-
-
+The external evaluation on UK StatuteCorpus Eval100 covers
+content retrieval only, since the dataset provides passage
+relevance judgements without answer spans.
 
 %% ============================================================
 
 \section{Related Work}\label{sec:related}
 
-This section reviews QA benchmarks, statutory retrieval and reranking, and the
-use of legal document structure. Legal relevance can depend on authority,
-jurisdiction, statutory structure, and the user's task, not just topical
-similarity \citep{van2017concept,vsavelka2022legal}. A passage with similar
-wording may therefore be unsuitable for a particular legal question.
+QA benchmarks differ in how much evidence they give the reader.
+Some supply a passage, some specify a document, and others leave
+the system to search an entire collection. This choice determines
+which errors the evaluation can reveal.
 
 \subsection{Question Answering and Legal Benchmarks}
 
-Extractive QA identifies an answer span in a passage. SQuAD~1.1
-\citep{rajpurkarSQuAD100000Questions2016} is used for transfer learning in this
-study. Subsequent benchmarks cover unanswerable questions, search-engine
-queries, distantly supervised evidence, multi-document reasoning, and
-examination-based reading comprehension
-\citep{rajpurkarKnowWhatYou2018,kwiatkowskiNaturalQuestionsBenchmark2019,
-joshiTriviaQALargeScale2017,yangHotpotQADatasetDiverse2018,
-laiRACELargescaleReAding2017}. These tasks do not focus on statutory retrieval.
+SQuAD~1.1, used here for transfer learning, asks a reader to
+find an answer span in a supplied passage
+\citep{rajpurkarSQuAD100000Questions2016}. RACE uses passages from reading
+comprehension exams \citep{laiRACELargescaleReAding2017}, while
+a later version of SQuAD asks readers to recognise questions that
+the passage cannot answer \citep{rajpurkarKnowWhatYou2018}. Other benchmarks
+use search-engine queries, link questions to documents automatically,
+or require reasoning across documents
+\citep{kwiatkowskiNaturalQuestionsBenchmark2019,joshiTriviaQALargeScale2017,
+yangHotpotQADatasetDiverse2018}.
 
-Legal benchmarks address contract review (CUAD)
-\citep{hendrycksCUADExpertAnnotatedNLP2021}, Chinese judicial-examination QA
-(JEC-QA) \citep{zhongJECQALegalDomainQuestion2020}, legal reasoning (LegalBench,
-162 tasks across six reasoning types), legal language understanding (LexGLUE),
-and Chinese legal knowledge (LawBench, 20 tasks across three cognitive levels)
-\citep{guha2023legalbench,chalkidisLexGLUEBenchmarkDataset2022,
-feiLawBenchBenchmarkingLegal2024}. DiscoLQA uses discourse units for zero-shot
-answer retrieval over European legislation. Its Q4EU evaluation contrasts
-searching all norms with searching target norms, illustrating the effect of
-target-document selection \citep{sovrano2025discolqa}. IPBench addresses broader
-intellectual property knowledge and practice rather than verbatim answer-span
-extraction from Indian IPR statutes \citep{wangIPBenchBenchmarkingKnowledge2025}.
+In legal QA, the expected answer also matters. Identifying a clause
+in a commercial contract requires deciding where the relevant text
+begins and ends, as in CUAD \citep{hendrycksCUADExpertAnnotatedNLP2021}. In JEC-QA, the system
+chooses among the answers offered in China's National Judicial
+Examination \citep{zhongJECQALegalDomainQuestion2020}. Broader evaluations include LexGLUE for legal language
+understanding \citep{chalkidisLexGLUEBenchmarkDataset2022},
+LegalBench with 162 tasks across six types of reasoning
+\citep{guha2023legalbench}, and LawBench with 20 Chinese legal tasks
+at three cognitive levels \citep{feiLawBenchBenchmarkingLegal2024}.
+IPBench shares the subject matter of IndicIPR-QA but covers a wider
+range of intellectual property knowledge and practice
+\citep{wangIPBenchBenchmarkingKnowledge2025}.
 
-EQUALS is a close precedent for the retrieval--reading comparison. It pairs
-Chinese legal questions with statutory articles and continuous answer spans
-\citep{chen2023equals}. Its experiments compare extractive reading with the
-gold article and articles retrieved by BM25 or Sentence-BERT, including the
-concatenation of different numbers of retrieved articles. The present study
-extends this diagnostic perspective by separately counting annotated-source
-availability, source selection, and answer extraction, testing statutory-reference
-interventions, and conducting a human audit of assessed legal adequacy.
+Research on Indian legal texts has explored judgment prediction
+and explanation \citep{malikILDCCJPEIndian2021} as well as continued
+pretraining \citep{paul2023pre}. INLegalLlama combines continued
+pretraining with supervised fine-tuning for judgment prediction
+\citep{nigamNyayaAnumanaINLegalLlamaLargest2025}. AILQA examines the role
+of retrieval in Indian legal QA by comparing generated answers with
+and without retrieved evidence \citep{nigam2026ailqa}.
 
-Indian legal NLP research includes judgment prediction, explanation, and
-continued pretraining \citep{malikILDCCJPEIndian2021,paul2023pre}. AILQA
-compares legal question answering with and without retrieval-augmented
-generation \citep{nigam2026ailqa}; INLegalLlama combines continued pretraining
-with task-specific supervised fine-tuning for Indian judgment prediction
-\citep{nigamNyayaAnumanaINLegalLlamaLargest2025}. This study instead follows
-candidate retrieval through source selection and span extraction under a fixed
-reader.
+Two statutory QA studies examine how the choice of source affects
+the answer. DiscoLQA retrieves discourse units from European
+legislation. Its Q4EU evaluation compares searching all norms with
+searching only the target norms \citep{sovrano2025discolqa}.
+EQUALS pairs Chinese legal questions with statutory articles and
+continuous answer spans \citep{chen2023equals}. Its authors compare
+answer scores when the reader receives the annotated article and
+when BM25 or Sentence-BERT retrieves the articles. They also vary
+the number of retrieved articles combined in the reader's input.
+The present study extends this comparison by recording the candidate
+list and the source of each answer. Together, these records show how often
+the reader passes over the annotated paragraph after retrieval.
 
 \subsection{Retrieving and Reranking Statutory Provisions}
 
-BM25 \citep{robertsonProbabilisticRelevanceFramework2009} uses lexical matching,
-while dense passage retrieval \citep{karpukhinDensePassageRetrieval2020}
-represents questions and passages as vectors. BGE-M3 is multilingual and supports dense, sparse,
-and multi-vector retrieval; this study uses only its dense representation
-\citep{chenM3Embedding2024}. Cross-encoders jointly score questions and
-passages to rerank retrieved candidates \citep{gao2021rethinkbert}.
-Retrieval-augmented generation (RAG) uses retrieved passages as evidence for
-answer generation \citep{lewisRetrievalAugmentedGenerationKnowledgeIntensive2020}.
+The initial search determines which passages a reranker can consider.
+BM25 ranks passages by lexical match
+\citep{robertsonProbabilisticRelevanceFramework2009}. Dense retrieval
+compares vector representations of questions and passages
+\citep{karpukhinDensePassageRetrieval2020}. BGE-M3 is a multilingual
+model that supports dense, sparse, and multi-vector retrieval
+\citep{chenM3Embedding2024}. This study uses only its dense representation.
+A cross-encoder can then score each question and candidate together
+to revise the ranking \citep{gao2021rethinkbert}.
 
-BSARD \citep{louisSpanakisBSARD2022} contains more than 1,100 French-language
-legal questions from Droits Quotidiens, linked by experienced jurists to
-relevant articles from a corpus of more than 22,600 Belgian statutory articles.
-Its experiments show that supervised dense retrieval can improve recall.
-Building on BSARD, \citet{louisFindingLaw2023} incorporate legislative
-hierarchy and division headings into a graph-augmented dense retriever.
+For BSARD, experienced jurists linked more than 1,100 French-language
+questions from Droits Quotidiens to relevant provisions among over
+22,600 Belgian statutory articles. Supervised dense retrieval
+improved recall on this benchmark \citep{louisSpanakisBSARD2022}. For UK legislation,
+\citet{alshehri2026neural} evaluate ten neural rerankers on candidates
+from BM25 and dense retrieval. They also distil a proprietary
+reranker into an open ModernBERT cross-encoder.
 
-Retrieve--Revise--Refine identifies concise article sets that entail a legal
-statement or its negation. Small language models retrieve candidates, large
-models revise the candidate sets, and small models refine the results. The
-framework is evaluated on COLIEE data, with stage-wise analyses of its
-components \citep{nguyen2025retrievereviserefine}. These studies focus on
-retrieval or article-set construction; the present analysis instead follows a
-single-source extractive QA pipeline under a fixed reader.
+The unit of retrieval can also be a set of provisions. In their
+COLIEE experiments, \citet{nguyen2025retrievereviserefine} seek
+small sets of articles that together support or contradict a
+statement. Their Retrieve--Revise--Refine framework uses small
+language models to retrieve candidates, large models to revise the
+combinations, and small models to refine the sets. They evaluate
+the contribution of each step.
 
-Studies of legal retrieval-augmented generation also examine errors
-after retrieval. \citet{zhengReasoningFocusedLegalRetrieval2025}
-introduce benchmarks for bar examinations and housing statutes.
+In retrieval-augmented generation (RAG), a model uses the retrieved
+evidence to compose an answer
+\citep{lewisRetrievalAugmentedGenerationKnowledgeIntensive2020}.
+\citet{zhengReasoningFocusedLegalRetrieval2025} introduce benchmarks
+for bar-examination and housing-statute questions. Tracing a poor
+answer score back to its cause can require examining both the
+retrieved passages and the reference answer.
 \citet{afaneBenchmarkingLegalRAG2026} distinguish retrieval failures
 from reasoning errors in statutory surveys and identify omissions in
-the reference answers. In their 2026 preprint \emph{Legal RAG Bench},
-Abdur-Rahman Butler and Umar Butler compare retrieval and generation
-models on 100 questions about the Victorian Criminal Charge Book.
-The present study examines how a fixed extractive reader selects a
-source and extracts an answer from the retrieved passages. A human
-audit compares benchmark agreement with assessed legal adequacy.
+the reference answers. In their preprint \emph{Legal RAG Bench},
+\citet{butler2026legalragbench} compare retrieval and generation
+models on 100 questions based on the Victorian Criminal Charge Book.
 
-\citet{alshehri2026neural} evaluate UK provision-level retrieval using BM25 and
-dense candidate generation followed by ten neural rerankers, and distil a
-proprietary reranker into an open ModernBERT cross-encoder. Their focus is
-provision ranking, rather than subsequent source selection and span extraction
-under a fixed reader.
+In this extractive QA setting, each answer comes from a single
+passage. Tracing the answer to that passage can reveal two errors
+that a single score can obscure. A reader may copy familiar wording
+from a different Act and still receive credit for shared words.
+It may also select the annotated passage but extend its answer
+into the next clause. Checking the source identifies the first
+problem. Examining the span boundaries reveals the second.
 
 \subsection{Legal Structure and References in Questions}
 
-Building on legislative hierarchy approaches, JuriFindIT
-\citep{noceJuriFindITItalian2026} integrates dense retrieval with a heterogeneous
-legislative graph that includes cross-article references. For Thai statutory QA,
-\citet{akarajaradwongNitiBench2025} evaluate hierarchy-aware chunking and
-cross-reference handling. Both studies use statutory structure to organise and
-retrieve evidence.
+Statutory structure can guide the search even when the words in a
+question differ from those in a provision. Building on BSARD,
+\citet{louisFindingLaw2023} use division headings and links in the
+legislative hierarchy to represent articles in a graph. JuriFindIT
+combines dense retrieval with a graph of document structure and
+cross-article references in Italian and European Union legislation
+\citep{noceJuriFindITItalian2026}. For Thai statutory QA,
+\citet{akarajaradwongNitiBench2025} examine how to divide statutes
+into passages while preserving their hierarchy and how to handle
+cross-references. When a linked provision is missing, a system must
+also decide whether it has enough evidence to answer.
+\citet{chaeStructureAwareStatuteQA2026} study this decision alongside
+graph-guided retrieval in Korean fire-safety regulations.
 
-LegalMALR uses multi-agent query reformulation, iterative dense retrieval, and
-LLM reranking for Chinese statute retrieval \citep{li2026legalmalr}. Instead of
-reformulating queries to improve retrieval, this study examines references
-already present in questions using removal, isolation, and replacement
-interventions alongside candidate-pool and ranking controls.
-
-\citet{chaeStructureAwareStatuteQA2026} examine graph-guided retrieval of
-regulatory evidence and abstention under incomplete statutory context.
+The wording of the query offers another way to guide retrieval.
+For Chinese statutes, LegalMALR combines multi-agent query
+reformulation with repeated dense retrieval and reranking by a
+large language model \citep{li2026legalmalr}. For Australian legal texts,
 \citet{han2026legal} compare prompting, sparse and dense retrieval,
-task-specific fine-tuning, and reranking for Australian legal citation
-prediction. These studies highlight the role of the retrieval task and legal
-context \citep{vsavelka2022legal,van2017concept}.
+task-specific fine-tuning, and reranking as ways to predict
+which source to cite.
 
-Prior studies examine learned retrieval, legal document structure, query
-reformulation, and retrieval or reasoning errors. Building on this work, the
-present study jointly examines statutory references, annotated-source
-availability, source selection, and answer extraction under a fixed reader.
-Controlled comparisons and an 80-case human audit relate annotation agreement
-to assessed legal adequacy. The contribution is diagnostic, not a new
-state-of-the-art retrieval system or a general theory of legal retrieval.
-Table~\ref{tab:positioning} summarises the closest comparisons.
-
+In IndicIPR-QA, many questions already supply a section number.
+To examine the role of this reference, the experiments remove it,
+use it alone, or replace it with another number. For passages that
+share a section number, a comparison of BM25 with random ordering
+measures how much ranking adds once the search has narrowed.
+For questions like the one about Section~15, the relevance of
+another provision may depend on how the question is interpreted
+\citep{vsavelka2022legal,van2017concept}. The human audit therefore
+covers both the selected passages and the answers drawn from them.
+Table~\ref{tab:positioning} compares this study with the closest
+related work.
 
 \begin{table}[!htbp]
     \caption{Comparison of related studies and the scope of this work}
@@ -463,6 +517,8 @@ Table~\ref{tab:positioning} summarises the closest comparisons.
         \bottomrule
     \end{tabular}
 \end{table}
+
+\FloatBarrier
 
 
 
@@ -594,15 +650,15 @@ the main characteristics of the dataset.
     \end{minipage}
 \end{table}
 
-During dataset validation, two annotators reviewed 200
-question-answer pairs. They assessed question clarity,
-answer correctness, and answer minimality, which refers to
-whether an answer contains only the required information
-\citep{anonymous2026indiciprqa}. The dataset construction
-and validation procedures are described in the camera-ready
-DSAA 2026 resource paper. This study uses the released
-dataset splits without modification. Dataset access details
-are provided in the Data and Code Availability statement.
+Two annotators reviewed 200 question--answer pairs for question
+clarity, answer correctness, and answer minimality (whether the
+answer contains only the required information). The dataset
+construction and validation procedures are described in the
+earlier resource paper~\citep{anonymous2026indiciprqa}.
+
+This study uses the released dataset splits without modification.
+Dataset access details are provided in the Data and Code
+Availability statement.
 
 Two characteristics of IndicIPR-QA are particularly relevant
 to this study. First, the average answer length is 35.6 words,
@@ -825,11 +881,12 @@ source legally governs the question.
 
 \begin{figure}[!htbp]
     \centering
-    \includegraphics[width=\linewidth]{plots/pipeline_case.pdf}
-
-    \caption{Section-filter QA pipeline with raw-logit source
-    selection. Solid arrows show inference, and dashed arrows
-    show annotation-based evaluation}
+    \includegraphics[width=\linewidth,draft=false]{plots/pipeline1.png}
+    \caption{Section-filter QA for a question about Section 77.
+    On the left, the reader selects the second-ranked paragraph and
+    extracts ``awarding costs''. On the right, the evaluation checks
+    retrieval, source selection and exact answer match against the
+    benchmark annotations}
     \label{fig:qa_pipeline}
 \end{figure}
 
@@ -853,9 +910,9 @@ questions. For IndicIPR-QA, only the annotated paragraph
 is treated as relevant. The UK comparison uses the released
 positive relevance labels for MRR@10 and graded gains for
 nDCG@10 (Section~\ref{sec:uk_external_validation}).
-We report retrieval scores on a scale from 0 to 100.
-We calculate differences from unrounded scores and round
-only the final values for reporting.
+Retrieval scores are reported on a scale from 0 to 100.
+Differences are calculated from unrounded scores. Only the
+final reported values are rounded.
 
 Normalised Exact Match (EM) and token-level F1 measure
 agreement between the predicted and annotated answers.
@@ -1139,7 +1196,7 @@ a scale from 0 to 100.
     \centering
     \footnotesize
     \setlength{\tabcolsep}{3pt}
-    \renewcommand{\arraystretch}{1.15}
+    \renewcommand{\arraystretch}{1.11}
     \begin{tabular}{@{}lrrrrr@{}}
         \toprule
         \textbf{Retriever} &
@@ -1216,7 +1273,7 @@ at smaller cutoffs after reranking.
     \centering
     \footnotesize
     \setlength{\tabcolsep}{3pt}
-    \renewcommand{\arraystretch}{1.15}
+    \renewcommand{\arraystretch}{1.11}
     \begin{tabular}{@{}lrrrrrr@{}}
         \toprule
         \textbf{System} &
@@ -1860,8 +1917,8 @@ Moreover, only 19 questions lack a parsable section
 reference, so these results do not establish general
 performance on questions without such references.
 
-We use two controls to test whether a smaller candidate pool
-alone explains the gain from section filtering. For each parsed
+Two controls test whether a smaller candidate pool alone
+explains the gain from section filtering. For each parsed
 question, the first control calculates expected recall@5 for a
 random sample from the full corpus that is the same size as
 the section-matched pool. The second calculates expected
@@ -2872,126 +2929,106 @@ is reported in Appendix~\ref{app:uk_reference}.
 \section{Discussion}
 \label{sec:discussion}
 
-The retrieval results highlight the importance of passage
-representation in a benchmark containing many statutory
-references. The title-aware BGE reranking pipeline achieves
-a recall@5 that is only 2.62 points below section filtering.
-Although section filtering makes the annotated paragraph
-available for 86.34\% of the questions, the raw-logit
-selection rule selects it for only 50.87\%. Independent
-BGE selection increases this value to 56.40\%. These
-findings show that improving retrieval alone does not
-resolve source-selection difficulties. Gold-context F1
-measures answer extraction from the annotated paragraph
-rather than retrieval, source selection, or open legal
-research. Full-pipeline F1 can also give credit to answers
-extracted from non-annotated paragraphs. Therefore,
-retrieval, source selection, and answer extraction should
-be evaluated separately, although other selection methods
-may produce different results.
+With paragraph-only BM25, most failures occurred before the
+reader could choose a source. The annotated paragraph was missing
+from the top five for 266 of the 344 questions. Section filtering
+reduced that number to 47. Choosing another passage when the
+annotated paragraph was available then became the most frequent
+error (Table~\ref{tab:stage_decomposition}).
 
-Statutory references depend on the Act and its structure
-\citep{louisFindingLaw2023,noceJuriFindITItalian2026}.
-A reference such as ``Section 25'' may help locate
-information within a known Act without identifying the
-Act itself. The two exploratory question groups examine
-this distinction, with alternative token thresholds
-reported in Appendix~\ref{sec:classifier_robustness}.
-However, these groups may not fully represent the questions
-asked by legal practitioners (Section~\ref{sec:limitations}).
-Appendix~\ref{sec:qualitative} illustrates the problem through
-a question annotated with a passage from the Trade Marks
-Act, for which the pipeline selects a passage from the
-Patents Act. Provisions with similar wording may differ
-in their scope, conditions, or exceptions, and selecting
-another provision may change the legal meaning of an
-answer. However, disagreement with the annotated source
-does not necessarily indicate legal incorrectness.
-Annotation-grounded F1, source-selection counts, and
-human assessment provide complementary views of these
-errors. The human audit shows that source identity and
-exact answer matching do not always agree with assessed
-legal adequacy. It does not determine which provision
-legally governs the question or assess potential harm
-resulting from legal advice.
+Source-selection errors rose from 37 to 122, partly because the
+reader had many more opportunities to select the annotated
+paragraph. It chose that paragraph in 41 of the 78 cases where
+BM25 retrieved it (52.56\%) and in 175 of the 297 cases where
+section filtering retrieved it (58.92\%). The counts show how
+often selection failed across the test set. The conditional rates
+show how often the reader succeeded when the source was available.
+These rates cover different sets of questions.
 
-These findings have implications for both statutory QA
-systems and benchmark design. Representing Acts, sections,
-subsections, clauses, and their relationships may help
-identify relevant passages. Statutory references can be
-matched against passage metadata, followed by content-based
-ranking to distinguish provisions with the same identifier.
-Unrestricted retrieval can serve as a fallback when no
-section reference is recognised. Presenting the Act name,
-section number, and source passage alongside the answer
-could help users inspect the selected evidence. Checking
-the source against the references and descriptive wording
-in the question may also help identify errors, although
-unclear references may remain unresolved. The benefits
-of these additional methods, including clause-level
-matching and cross-reference parsing, were not evaluated
-in this study. For benchmarks containing similar question
-patterns, reporting results by question group and separately
-evaluating reference resolution, content retrieval, source
-selection, and answer extraction may provide a clearer
-understanding of system performance. Human evaluation
-could further examine whether agreement with benchmark
-annotations reflects the assessed legal adequacy of
-the selected sources and answers.
+A section heading can supply information that the paragraph
+itself omits \citep{louisFindingLaw2023,noceJuriFindITItalian2026}.
+This matters when a question gives little more than a statutory
+reference. Paragraph-only BM25 missed the annotated paragraph
+in the top five for all 177 zero-residual questions. Across the
+full test set, adding titles raised BM25 recall@5 from 22.67\%
+to 56.98\%. The title-aware neural pipeline came within 2.62
+percentage points of section filtering. Yet for 301 of the 325
+questions with a parsed reference, the first section number
+matched passages from several Acts
+(Section~\ref{sec:candidate_ambiguity}). The number alone could
+narrow the search without settling which Act to use.
 
+Changing the selector revealed a further difficulty. Given the
+same section-filter candidates, the independent BGE selector
+chose the annotated paragraph more often than the reader did
+(56.40\% versus 50.87\% of all questions). However, the number
+of exact answers from that paragraph fell from 131 to 123
+(Tables~\ref{tab:citation_aware_end_to_end}
+and~\ref{tab:stage_decomposition}). Both runs used the same reader
+for extraction. What changed was which questions it answered
+from the annotated paragraph.
 
+In one audited case, an exact match reproduced an incomplete
+cross-reference. In other cases, reviewers accepted answers
+from a different provision under a plausible reading of a
+question that omitted the Act (Section~\ref{sec:human_results}).
+Ordinary F1 gives credit for shared words wherever they occur.
+Annotation-grounded F1 restricts that credit to the annotated
+paragraph. Neither score reveals whether an omitted condition
+or exception changes the meaning of an answer.
+
+Displaying the Act, section, and passage alongside the answer
+would let users inspect the evidence. Benchmark designers could
+report retrieval and conditional source-selection rates by
+question type to show where systems struggle with statutory
+references. The wording groups used here offer one way to do
+this (Appendix~\ref{sec:classifier_robustness}).
 
 \section{Limitations}
 \label{sec:limitations}
 
-IndicIPR-QA contains model-generated and curated questions
-that may differ from naturally occurring legal questions.
-The question-grouping rule and section parser have not
-been independently validated by human reviewers, and the
-observed patterns may partly reflect the question generation
-process. Only 19 questions lack a parsed statutory reference.
-Moreover, using the same test questions for reader selection,
-diagnosis, and evaluation limits conclusions about performance
-on unseen questions (Section~\ref{sec:experimental_setup}).
+IndicIPR-QA contains model-generated, curated English questions
+about seven Indian intellectual property Acts. Only 19 test
+questions lack a parsed section reference. The value of section
+matching may therefore depend on how the questions were written.
+Each question has an answer in one paragraph, leaving unanswerable
+questions and those requiring several provisions outside the
+scope of this study.
 
-The experiments evaluate selected retrieval and source-selection
-methods rather than establish their performance limits.
-Paragraph-only retrieval excludes section titles, while the
-neural retrievers and rerankers are used without legal-domain
-fine-tuning. Supervised legal retrievers, late-interaction
-models, alternative title-aware architectures, and finer
-clause-level matching are not evaluated. Reranking is limited
-by the initial candidate pool, and the reader's raw span
-scores are not calibrated across passages. Independent BGE
-selection improves annotated-source selection but does not
-establish legal relevance.
+This study used the same test questions for reader selection,
+error analysis, and the reference experiments
+(Section~\ref{sec:experimental_setup}). Reusing these questions
+limits conclusions about performance on unseen questions.
+The grouping rule was developed after examining results by Act.
+The wording analysis remains exploratory, and neither the groups
+nor the section parser received independent human validation.
 
-The human audit involves two law graduate students and
-80 sampled questions. Since both candidate passages are
-visible to the reviewers, their assessments do not establish
-whether a question alone identifies a unique source across
-the full corpus. Reviewer agreement varies across criteria,
-and consensus does not constitute an independent legal
-standard. The balanced sampling procedure also prevents
-unweighted estimates of legal-error rates across the full
-test set. The audit neither corrects the benchmark annotations
-nor verifies the current legal status of the archived statutes.
+The experiments used neural retrievers and rerankers without
+legal-domain fine-tuning. Each reranker could only reorder the
+initial candidates. The reader compared raw span scores across
+passages without calibration.
+Supervised retrieval, late-interaction models, other title-aware
+architectures, or clause-level matching could change where errors
+occur.
 
-The benchmark is limited to answerable English questions
-associated with individual paragraphs from seven Indian
-intellectual property Acts. The findings may not extend
-to other legal domains, jurisdictions, languages, or tasks
-requiring multiple sources. The UK comparison covers
-retrieval only. EQUALS, BSARD, JuriFindIT, and IL-TUR
-provide opportunities for further evaluation
-\citep{chen2023equals,louisSpanakisBSARD2022,
-noceJuriFindITItalian2026,joshiILTUR2024}.
-Future work could evaluate independently written questions
-from legal practitioners, supervised retrievers, LLM-based
-rerankers, and generative QA systems. A larger human audit
-with independent legal adjudication and a complete external
-replication would further examine the generalisability
-of the findings.
+Two law graduate students assessed 20 cases from each of four
+outcome groups in the section-filter pipeline. The groups differ
+in size, so an unweighted average across the 80 cases would not
+estimate the legal error rate for all 344 questions. Reviewers
+saw both passages when judging whether a question identified a
+unique source. Their ratings cannot establish whether the question
+alone identifies one source across the full corpus. Agreement
+varied by criterion and was low for source uniqueness. The same reviewers reached consensus without
+an independent adjudicator. The audit concerned the archived
+evidence and left the annotations unchanged. It did not verify
+current law or assess harm from legal advice.
+
+The UK comparison covers retrieval alone because the dataset
+lacks answer spans. EQUALS pairs Chinese statutory articles with
+answer spans and could support a closer replication
+\citep{chen2023equals}. BSARD, JuriFindIT, and IL-TUR offer related
+tasks for evaluating source retrieval
+\citep{louisSpanakisBSARD2022,noceJuriFindITItalian2026,joshiILTUR2024}.
 
 \FloatBarrier
 
@@ -3002,31 +3039,22 @@ of the findings.
 \section{Conclusion}
 \label{sec:conclusion}
 
-This study examines retrieval, source selection, and answer
-extraction in statutory QA using a fixed reader on IndicIPR-QA.
-F1 decreases from 87.37 with the annotated paragraph to
-31.95 with paragraph-only BM25 top-five retrieval. BM25
-fails to retrieve the annotated paragraph within the top
-five for all 177 zero-residual questions. Adding section
-titles and matching statutory references improve retrieval,
-although repeated section numbers across Acts remain a
-challenge. With section filtering, recall@5 reaches
-86.34\%, but the raw-logit selection rule selects the
-annotated paragraph for only 50.87\% of questions.
-Independent BGE selection increases this value to 56.40\%.
-
-These findings show the importance of evaluating retrieval,
-source selection, and answer extraction separately rather
-than relying only on overall answer scores. The human audit
-also shows that benchmark agreement does not always reflect
-the assessed legal adequacy of answers. The UK comparison
-shows that incomplete content-based retrieval also occurs
-outside IndicIPR-QA, although it does not replicate the full
-diagnostic analysis. Section filtering serves as a diagnostic
-approach, while the question-group analysis remains
-exploratory. Future work should examine independently
-written legal questions, other legal domains, and questions
-requiring evidence from multiple statutory provisions.
+Supplying the Trade Marks Act paragraph for the opening question
+about Section~15 told the reader which Act to use. The question
+itself left that choice open. Across the 344 test questions,
+answer F1 fell from 87.37 with the annotated paragraph to 31.95
+with the top five passages from paragraph-only BM25. Section
+filtering made the annotated paragraph easier to find. Choosing
+among the remaining passages then became the main difficulty.
+\par\nopagebreak[4]
+Tracing an answer back to its source shows where the system
+departed from the benchmark. Human review can reveal whether
+the selected passage supports a plausible reading of the
+question. A useful next step would be to ask
+legal practitioners to write paired questions about the same
+provision, with and without the Act name. This would test how
+much naming the Act helps a system select the intended passage
+when several Acts share a section number.
 
 \par
 \end{samepage}
@@ -3147,8 +3175,9 @@ proportion of remaining question tokens present in
 the paragraph, with a score of 1 for an empty set.
 This rule gives an overall mean of 0.451. The original
 corpus-level script additionally removes \emph{at, as,
-be} and assigns 0 to an empty set, giving the value
-of 0.448 reported in the camera-ready dataset paper.
+be} and assigns 0 to an empty set. This gives the mean
+of 0.448 reported in the earlier resource paper
+\citep{anonymous2026indiciprqa}.
 The present study consistently uses the per-Act rule
 for both overall and Act-level overlap.
 
@@ -4104,7 +4133,7 @@ repository details will be restored after double-anonymous review.
 
 
 \begingroup
-\setlength{\bibsep}{0.35em} % Avoid a final bibliography page containing one entry.
+\setlength{\bibsep}{0.20em} % Avoid a final bibliography page containing one entry.
 \interlinepenalty=10000 % Keep a reference's final DOI/URL with its entry.
 \bibliography{retrieval-references}% manuscript bibliography
 \endgroup

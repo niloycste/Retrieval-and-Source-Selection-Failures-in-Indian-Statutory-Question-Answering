@@ -15,18 +15,16 @@ pdflatex -interaction=nonstopmode -halt-on-error retrieval-reference.tex
 pdflatex -interaction=nonstopmode -halt-on-error retrieval-reference.tex
 ```
 
-Regenerate the five manuscript figures from the repository root.
+Regenerate Figures 1, 3, 4 and 5 from the repository root.
 
 ```powershell
 python scripts/08_figures/make_retrieval_paper_analysis_figures.py
-python scripts/08_figures/make_retrieval_pipeline_case_figure.py
 ```
 
-The first command checks the plotted values against the retrieval reports
+This command checks the plotted values against the retrieval reports
 and generates PDF and PNG files for Figures 1, 3, 4 and 5, plus the archived
-plot `20`. The second command draws the recorded Section 77 example for
-Figure 2 as `plots/pipeline_case.pdf`.
-The repository README uses `pipeline1.png` to show the same case horizontally.
+plot `20`. Figure 2 uses the supplied `plots/pipeline1.png` for the Section 77
+example. Include this file in the `plots` folder when uploading the LaTeX source.
 
 Canonical result sources are documented in
 `docs/RESULT_PROVENANCE.md` at the repository root.
