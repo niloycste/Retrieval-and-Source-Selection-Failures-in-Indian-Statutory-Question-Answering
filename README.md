@@ -55,7 +55,7 @@ then assign one of four annotation-relative outcomes: retrieval miss,
 source-selection error, non-exact extraction, or source-correct exact match.
 
 <p align="center">
-  <img src="papers/retrieval_reference/plots/pipeline1.png" width="1000" alt="Statutory QA inference pipeline and stage-wise offline diagnostics" />
+  <a href="papers/retrieval_reference/plots/pipeline2.pdf"><img src="papers/retrieval_reference/plots/pipeline2.png" width="1000" alt="Section 77 example showing retrieval, source selection, answer extraction and offline evaluation" /></a>
 </p>
 
 <p align="center"><em>The model pipeline is shown on the left and the corresponding annotation-relative diagnostics on the right. These checks do not determine the legally controlling source.</em></p>
@@ -204,11 +204,13 @@ python scripts/04_retrieval/validate_public_human_audit.py
 python scripts/04_retrieval/validate_modern_bge_results.py results/experiments/retrieval/runs/modern_bge_extension_v1
 ```
 
-The first command checks the expected files, test-set size, and headline
-invariants. The manuscript audit recomputes retrieval metrics, reader scores,
+The first command checks the manuscript inputs, experiment files, test-set
+size and headline results. The manuscript audit recomputes retrieval metrics, reader scores,
 stage counts, citation analyses, UK per-query means, and bootstrap intervals
-from the released evidence. The bibliography audit checks cited identifiers
-and bibliography consistency. The public human-audit validator independently
+from the released evidence. It also checks the section-boosting scores in
+Section 7.1 and the metadata controls in Table 10. The bibliography audit
+checks citation keys, internal links to references and external DOI and URL
+targets in the compiled PDF. The public human-audit validator independently
 recomputes the agreement coefficients, consensus counts, seeded sample, and
 both manuscript tables from the 80 de-identified item records. The BGE
 validator checks every released ranking and per-query metric; after regenerating
@@ -224,8 +226,9 @@ python scripts/08_figures/make_retrieval_paper_analysis_figures.py
 
 This command checks the reported values and generates Figures 1, 3, 4
 and 5 under `papers/retrieval_reference/plots/`. Figure 2 uses the supplied
-[Section 77 diagram](papers/retrieval_reference/plots/pipeline1.png) shown above.
-Keep this PNG in the plots folder when compiling the manuscript.
+[Section 77 diagram](papers/retrieval_reference/plots/pipeline2.pdf).
+Keep `pipeline2.pdf` in the plots folder when compiling the manuscript.
+The PNG above is a preview of the same diagram.
 
 #### 3. Compile the manuscript
 
@@ -238,7 +241,7 @@ pdflatex -interaction=nonstopmode -halt-on-error retrieval-reference.tex
 Pop-Location
 ```
 
-The rebuilt paper is
+BibTeX reads `sn-bibliography.bib`. The rebuilt paper is
 `papers/retrieval_reference/retrieval-reference.pdf`. The repeated LaTeX passes
 resolve the bibliography, cross-references, and figure/table numbering. On
 Linux or macOS, use `cd papers/retrieval_reference` in place of

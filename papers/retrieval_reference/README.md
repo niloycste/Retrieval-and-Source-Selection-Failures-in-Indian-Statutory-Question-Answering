@@ -1,7 +1,7 @@
 # Statutory-reference retrieval paper
 
 The manuscript source is `retrieval-reference.tex`. The bibliography is
-`retrieval-references.bib`, and the five figures are in `plots/`.
+`sn-bibliography.bib`, and the five figures are in `plots/`.
 [Read the compiled paper](retrieval-reference.pdf).
 
 ## Build
@@ -23,8 +23,13 @@ python scripts/08_figures/make_retrieval_paper_analysis_figures.py
 
 This command checks the plotted values against the retrieval reports
 and generates PDF and PNG files for Figures 1, 3, 4 and 5, plus the archived
-plot `20`. Figure 2 uses the supplied `plots/pipeline1.png` for the Section 77
-example. Include this file in the `plots` folder when uploading the LaTeX source.
+plot `20`. Figure 2 uses the supplied [Section 77 diagram](plots/pipeline2.pdf).
+Include `plots/pipeline2.pdf` when uploading the LaTeX source. To refresh
+the repository preview after changing the diagram, run this from the paper folder.
+
+```powershell
+pdftoppm -singlefile -scale-to 1900 -png plots/pipeline2.pdf plots/pipeline2
+```
 
 Canonical result sources are documented in
 `docs/RESULT_PROVENANCE.md` at the repository root.
@@ -78,8 +83,10 @@ python scripts/04_retrieval/audit_retrieval_bibliography.py
 ```
 
 The first script recomputes dataset statistics. The second compares the
-manuscript with saved predictions, rankings and recomputed metrics. The
-third checks citation keys and PDF link targets.
+manuscript with saved predictions, rankings and recomputed metrics, including
+the section-boosting scores in Section 7.1 and all 12 rows of the metadata
+controls table. The third checks citation keys, links from the text to the
+bibliography and DOI and URL targets. Run it after the final PDFLaTeX pass.
 
 ## Human evaluation update
 

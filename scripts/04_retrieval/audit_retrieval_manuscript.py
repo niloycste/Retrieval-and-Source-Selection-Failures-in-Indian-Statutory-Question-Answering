@@ -8,6 +8,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 import retrieval_diagnostic_controls as controls
+from audit_retrieval_bibliography import read_manuscript
 from citation_specified_questions import residual_tokens
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -22,6 +23,31 @@ def check(name, actual, expected, tolerance=0.00011):
 
 def load(name):
     return json.loads((BASE / name).read_text(encoding='utf-8'))
+
+
+def check_section_boost(tex, boost, paragraph_results):
+    """Section 7.1 reports the boost comparison in prose, outside the tables."""
+    section = tex.partition(r'\label{sec:citation_aware}')[2].split(r'\subsection{', 1)[0]
+    paragraphs = [' '.join(p.split()) for p in re.split(r'\n\s*\n', section)]
+    matches = [p for p in paragraphs if 'section boosting' in p.lower() and 'MRR@10' in p]
+    check('section boost/result paragraphs', len(matches), 1)
+    if len(matches) != 1:
+        return
+    paragraph = matches[0]
+    cutoffs = re.search(r'cutoffs of ([\d,\s]+and \d+)', paragraph)
+    ranks = re.findall(r'\d+', cutoffs[1]) if cutoffs else []
+    recalls = re.findall(r'(\d+(?:\.\d+)?)\s*\\%', paragraph)
+    mrr = re.search(r'MRR@10 of (\d+(?:\.\d+)?)', paragraph)
+    check('section boost/ordered cutoffs 1,3,5,10', int(ranks == ['1', '3', '5', '10']), 1)
+    check('section boost/recall count', len(recalls), 4)
+    check('section boost/MRR reported', int(mrr is not None), 1)
+    if mrr:
+        check('section boost/mrr@10', float(mrr[1]), boost['mrr@10'])
+    for rank, value in zip((1, 3, 5, 10), recalls):
+        metric = f'recall@{rank}'
+        check('section boost/' + metric, float(value), boost[metric])
+        best = max(row[metric] for row in paragraph_results.values())
+        check('section boost/above paragraph-only ' + metric, int(float(value) > best), 1)
 
 
 def score(prediction, answer):
@@ -151,15 +177,15 @@ def main():
             for system, value in ablation_recomputed[group][variant].items():
                 artifact_group = group if group == 'citation-template-only' else group + ' (with citation)'
                 check('ablation/' + group + '/' + system + '/' + variant, round(value, 2), ablation[artifact_group][system][variant]['R@5'], 0.0051)
-    tex = (ROOT / 'papers/retrieval_reference/retrieval-reference.tex').read_text(encoding='utf-8')
-    tex = re.sub(r'(?<!\\)%.*', '', tex)
-    bib = (ROOT / 'papers/retrieval_reference/retrieval-references.bib').read_text(encoding='utf-8')
-    keys = set(re.findall(r'@\w+\s*\{\s*([^,]+),', bib))
-    cites = {key.strip() for group in re.findall(r'\\cite\w*\{([^}]+)\}', tex) for key in group.split(',')}
-    missing = sorted(cites - keys)
+    tex, _, keys, cites = read_manuscript()
+    missing = sorted(cites - set(keys))
     check('unresolved citation keys', len(missing), 0)
     def table_rows(label):
-        block = next(b for b in re.findall(r'\\begin\{table\}.*?\\end\{table\}', tex, re.S) if '\\label{' + label + '}' in b)
+        blocks = [b for b in re.findall(r'\\begin\{table\}.*?\\end\{table\}', tex, re.S)
+                  if '\\label{' + label + '}' in b]
+        if len(blocks) != 1:
+            raise ValueError(f'Expected one table labelled {label}, found {len(blocks)}')
+        block = blocks[0]
         tabular = re.search(r'\\begin\{(tabularx?)\}(.*?)\\end\{\1\}', block, re.S).group(2)
         result = []
         # A table row can span several source lines, including between numeric cells.
@@ -316,15 +342,25 @@ def main():
             ])
         within_act_expected.append(values)
     compare_table('tab:within_act_question_groups', within_act_expected)
-    dense = load('dense_retrieval_report.json')['results']
     section_results = load('citation_aware_retrieval_report.json')['results']
-    rerank_results = load('cross_encoder_rerank_report.json')['results']
-    compare_table('tab:citation_aware',
-                  [[r[k] for k in metric_order] for r in [
-                      modern_indic['results']['bm25'],
-                      modern_indic['results']['rrf_bm25_bge_m3'],
-                      modern_indic['results']['rrf_bm25_bge_m3_bge_reranker_v2_m3'],
-                      section_results['BM25 + section boost']]])
+    check_section_boost(tex, section_results['BM25 + section boost'], modern_indic['results'])
+    extension = load('runs/section_filter_act_extension_v2/summary.json')['test']
+    oracle = load('runs/followup_structural_controls_v1/summary.json')[
+        'T3_oracle_act_restriction']['results']['all']
+    compare_table('tab:metadata_controls', [
+        [recomputed_retrieval['paragraph_only']['recall@5']],
+        [recomputed_retrieval['title_plus_paragraph']['recall@5']],
+        [extension['size_only_random_expected']['recall@5']],
+        [random_expected],
+        [recomputed_retrieval['section_filter_plus_bm25']['recall@5']],
+        [recomputed_retrieval['section_filter_plus_title_paragraph_bm25']['recall@5']],
+        [extension['retrieval']['predicted_act_section_hard']['recall@5']],
+        [extension['retrieval']['predicted_act_section_empty_fallback']['recall@5']],
+        [oracle['oracle_act_restricted_bm25']['recall@5']],
+        [saved['oracle_act_name_plus_act_title_paragraph']['recall@5']],
+        [extension['retrieval']['oracle_act_section']['recall@5']],
+        [saved['oracle_act_plus_section_filter']['recall@5']],
+    ])
     ablation_table = []
     for group in ['citation-template-only', 'lexically-content-bearing (with citation)']:
         for system in ['BM25', 'Hybrid+CE', 'Citation-aware']:

@@ -181957,153 +181957,231 @@
       "passed": true
     },
     {
-      "name": "tab:citation_aware/row count",
+      "name": "section boost/result paragraphs",
+      "actual": 1,
+      "expected": 1,
+      "passed": true
+    },
+    {
+      "name": "section boost/ordered cutoffs 1,3,5,10",
+      "actual": 1,
+      "expected": 1,
+      "passed": true
+    },
+    {
+      "name": "section boost/recall count",
       "actual": 4,
       "expected": 4,
       "passed": true
     },
     {
-      "name": "tab:citation_aware/0/column count",
-      "actual": 5,
-      "expected": 5,
+      "name": "section boost/MRR reported",
+      "actual": 1,
+      "expected": 1,
       "passed": true
     },
     {
-      "name": "tab:citation_aware/0/0",
-      "actual": 13.08,
-      "expected": 13.08,
+      "name": "section boost/mrr@10",
+      "actual": 64.84,
+      "expected": 64.84,
       "passed": true
     },
     {
-      "name": "tab:citation_aware/0/1",
-      "actual": 20.06,
-      "expected": 20.06,
-      "passed": true
-    },
-    {
-      "name": "tab:citation_aware/0/2",
-      "actual": 22.67,
-      "expected": 22.67,
-      "passed": true
-    },
-    {
-      "name": "tab:citation_aware/0/3",
-      "actual": 27.03,
-      "expected": 27.03,
-      "passed": true
-    },
-    {
-      "name": "tab:citation_aware/0/4",
-      "actual": 17.34,
-      "expected": 17.34,
-      "passed": true
-    },
-    {
-      "name": "tab:citation_aware/1/column count",
-      "actual": 5,
-      "expected": 5,
-      "passed": true
-    },
-    {
-      "name": "tab:citation_aware/1/0",
-      "actual": 14.24,
-      "expected": 14.24,
-      "passed": true
-    },
-    {
-      "name": "tab:citation_aware/1/1",
-      "actual": 24.71,
-      "expected": 24.71,
-      "passed": true
-    },
-    {
-      "name": "tab:citation_aware/1/2",
-      "actual": 30.81,
-      "expected": 30.81,
-      "passed": true
-    },
-    {
-      "name": "tab:citation_aware/1/3",
-      "actual": 36.05,
-      "expected": 36.05,
-      "passed": true
-    },
-    {
-      "name": "tab:citation_aware/1/4",
-      "actual": 20.72,
-      "expected": 20.72,
-      "passed": true
-    },
-    {
-      "name": "tab:citation_aware/2/column count",
-      "actual": 5,
-      "expected": 5,
-      "passed": true
-    },
-    {
-      "name": "tab:citation_aware/2/0",
-      "actual": 17.73,
-      "expected": 17.73,
-      "passed": true
-    },
-    {
-      "name": "tab:citation_aware/2/1",
-      "actual": 25.58,
-      "expected": 25.58,
-      "passed": true
-    },
-    {
-      "name": "tab:citation_aware/2/2",
-      "actual": 29.36,
-      "expected": 29.36,
-      "passed": true
-    },
-    {
-      "name": "tab:citation_aware/2/3",
-      "actual": 34.01,
-      "expected": 34.01,
-      "passed": true
-    },
-    {
-      "name": "tab:citation_aware/2/4",
-      "actual": 22.76,
-      "expected": 22.76,
-      "passed": true
-    },
-    {
-      "name": "tab:citation_aware/3/column count",
-      "actual": 5,
-      "expected": 5,
-      "passed": true
-    },
-    {
-      "name": "tab:citation_aware/3/0",
+      "name": "section boost/recall@1",
       "actual": 50.29,
       "expected": 50.29,
       "passed": true
     },
     {
-      "name": "tab:citation_aware/3/1",
+      "name": "section boost/above paragraph-only recall@1",
+      "actual": 1,
+      "expected": 1,
+      "passed": true
+    },
+    {
+      "name": "section boost/recall@3",
       "actual": 73.26,
       "expected": 73.26,
       "passed": true
     },
     {
-      "name": "tab:citation_aware/3/2",
+      "name": "section boost/above paragraph-only recall@3",
+      "actual": 1,
+      "expected": 1,
+      "passed": true
+    },
+    {
+      "name": "section boost/recall@5",
       "actual": 86.34,
       "expected": 86.34,
       "passed": true
     },
     {
-      "name": "tab:citation_aware/3/3",
+      "name": "section boost/above paragraph-only recall@5",
+      "actual": 1,
+      "expected": 1,
+      "passed": true
+    },
+    {
+      "name": "section boost/recall@10",
       "actual": 95.64,
       "expected": 95.64,
       "passed": true
     },
     {
-      "name": "tab:citation_aware/3/4",
-      "actual": 64.84,
-      "expected": 64.84,
+      "name": "section boost/above paragraph-only recall@10",
+      "actual": 1,
+      "expected": 1,
+      "passed": true
+    },
+    {
+      "name": "tab:metadata_controls/row count",
+      "actual": 12,
+      "expected": 12,
+      "passed": true
+    },
+    {
+      "name": "tab:metadata_controls/0/column count",
+      "actual": 1,
+      "expected": 1,
+      "passed": true
+    },
+    {
+      "name": "tab:metadata_controls/0/0",
+      "actual": 22.67,
+      "expected": 22.67,
+      "passed": true
+    },
+    {
+      "name": "tab:metadata_controls/1/column count",
+      "actual": 1,
+      "expected": 1,
+      "passed": true
+    },
+    {
+      "name": "tab:metadata_controls/1/0",
+      "actual": 56.98,
+      "expected": 56.98,
+      "passed": true
+    },
+    {
+      "name": "tab:metadata_controls/2/column count",
+      "actual": 1,
+      "expected": 1,
+      "passed": true
+    },
+    {
+      "name": "tab:metadata_controls/2/0",
+      "actual": 3.86,
+      "expected": 3.86,
+      "passed": true
+    },
+    {
+      "name": "tab:metadata_controls/3/column count",
+      "actual": 1,
+      "expected": 1,
+      "passed": true
+    },
+    {
+      "name": "tab:metadata_controls/3/0",
+      "actual": 66.72,
+      "expected": 66.72,
+      "passed": true
+    },
+    {
+      "name": "tab:metadata_controls/4/column count",
+      "actual": 1,
+      "expected": 1,
+      "passed": true
+    },
+    {
+      "name": "tab:metadata_controls/4/0",
+      "actual": 86.34,
+      "expected": 86.34,
+      "passed": true
+    },
+    {
+      "name": "tab:metadata_controls/5/column count",
+      "actual": 1,
+      "expected": 1,
+      "passed": true
+    },
+    {
+      "name": "tab:metadata_controls/5/0",
+      "actual": 87.5,
+      "expected": 87.5,
+      "passed": true
+    },
+    {
+      "name": "tab:metadata_controls/6/column count",
+      "actual": 1,
+      "expected": 1,
+      "passed": true
+    },
+    {
+      "name": "tab:metadata_controls/6/0",
+      "actual": 75.0,
+      "expected": 75.0,
+      "passed": true
+    },
+    {
+      "name": "tab:metadata_controls/7/column count",
+      "actual": 1,
+      "expected": 1,
+      "passed": true
+    },
+    {
+      "name": "tab:metadata_controls/7/0",
+      "actual": 77.91,
+      "expected": 77.91,
+      "passed": true
+    },
+    {
+      "name": "tab:metadata_controls/8/column count",
+      "actual": 1,
+      "expected": 1,
+      "passed": true
+    },
+    {
+      "name": "tab:metadata_controls/8/0",
+      "actual": 35.17,
+      "expected": 35.17,
+      "passed": true
+    },
+    {
+      "name": "tab:metadata_controls/9/column count",
+      "actual": 1,
+      "expected": 1,
+      "passed": true
+    },
+    {
+      "name": "tab:metadata_controls/9/0",
+      "actual": 79.07,
+      "expected": 79.07,
+      "passed": true
+    },
+    {
+      "name": "tab:metadata_controls/10/column count",
+      "actual": 1,
+      "expected": 1,
+      "passed": true
+    },
+    {
+      "name": "tab:metadata_controls/10/0",
+      "actual": 96.8,
+      "expected": 96.8,
+      "passed": true
+    },
+    {
+      "name": "tab:metadata_controls/11/column count",
+      "actual": 1,
+      "expected": 1,
+      "passed": true
+    },
+    {
+      "name": "tab:metadata_controls/11/0",
+      "actual": 97.09,
+      "expected": 97.09,
       "passed": true
     },
     {

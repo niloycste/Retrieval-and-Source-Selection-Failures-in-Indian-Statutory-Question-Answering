@@ -21,7 +21,7 @@ text explicitly states otherwise.
 | Human-audit agreement, consensus counts, and manuscript tables | `outputs/human_validation_report/anonymized_item_labels.jsonl` and `outputs/human_validation_report/manuscript_summary.json` (public validator: `scripts/04_retrieval/validate_public_human_audit.py`) |
 | Dataset statistics and overlap rules | `scripts/04_retrieval/audit_dataset_statistics.py` and `results/experiments/retrieval/manuscript_audit/dataset_statistics_audit.json` |
 | Figures 1 and 5 (files `01` and `23`) | `scripts/08_figures/make_retrieval_mechanism_figures.py` draws the overview and reference intervention. |
-| Figure 2 (`pipeline1.png`) | The supplied diagram shows `pat_v2_000642`. The candidate order is recorded in `section_filter_act_extension_v2/test_per_query.jsonl` and the selected source and answer in `citation_aware_v1/bm25_section_filter_top5_e2_predictions.jsonl`. |
+| Figure 2 ([`pipeline2.pdf`](../papers/retrieval_reference/plots/pipeline2.pdf)) | The supplied diagram shows `pat_v2_000642`. The candidate order is recorded in `section_filter_act_extension_v2/test_per_query.jsonl` and the selected source and answer in `citation_aware_v1/bm25_section_filter_top5_e2_predictions.jsonl`. The repository preview is rendered from the PDF. |
 | Figures 3 and 4 (files `21` and `22`) | `scripts/08_figures/make_retrieval_paper_analysis_figures.py` draws the retrieval comparison and stage-wise outcomes. |
 
 The analysis figure script also generates Figures 1 and 5 and the

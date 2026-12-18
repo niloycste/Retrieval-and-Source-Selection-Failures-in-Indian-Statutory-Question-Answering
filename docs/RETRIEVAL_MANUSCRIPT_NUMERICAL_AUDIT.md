@@ -1,7 +1,13 @@
 # Retrieval manuscript numerical audit
 
 Audited manuscript: `papers/retrieval_reference/retrieval-reference.tex`.
-Date: 2026-09-11.
+Original audit date: 2026-09-11.
+
+The current manuscript uses `sn-bibliography.bib` and the author–year
+`sn-basic.bst` style. Both audits read the bibliography named in the TeX
+source. The numerical audit checks the four recall values and MRR@10 for
+section boosting in the prose of Section 7.1, along with all 12 rows of
+the metadata controls table. The earlier comparison table was removed.
 
 ## Reproducible checks
 
@@ -38,7 +44,7 @@ and follow-up JSON files and implementation. These are artifact checks, not new
 neural experiments. Dense encoder results are checked against saved reports;
 the encoders were not rerun.
 
-## Corrections
+## Corrections in the September 2026 version
 
 1. The appendix's reader/overlap leave-one-Act-out range was numerically wrong.
    Recalculation gives **[-0.907, -0.674]**, not [-0.927, -0.549]. Excluding Plant

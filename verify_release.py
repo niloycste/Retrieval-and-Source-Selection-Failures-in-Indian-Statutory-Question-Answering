@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from pathlib import Path
 
 
@@ -15,6 +16,8 @@ def load(relative: str):
 
 required = [
     "papers/retrieval_reference/retrieval-reference.tex",
+    "papers/retrieval_reference/sn-jnl.cls",
+    "papers/retrieval_reference/sn-basic.bst",
     "data/splits/test.jsonl",
     "results/experiments/retrieval/dense_retrieval_report.json",
     "results/experiments/retrieval/citation_aware_retrieval_report.json",
@@ -34,6 +37,19 @@ required = [
 missing = [path for path in required if not (ROOT / path).is_file()]
 if missing:
     raise SystemExit(f"Missing required release files: {missing}")
+
+# Check the actual TeX inputs so a stale figure or .bbl cannot mask a missing file.
+paper = ROOT / "papers/retrieval_reference"
+tex = (paper / "retrieval-reference.tex").read_text(encoding="utf-8")
+tex = re.sub(r"(?<!\\)%.*", "", tex)
+figures = re.findall(r"\\includegraphics\s*(?:\[[^\]]*\])?\s*\{([^}]+)\}", tex)
+databases = re.findall(r"\\bibliography\s*\{([^}]+)\}", tex)
+if len(figures) != 5 or len(databases) != 1:
+    raise SystemExit("Expected five figures and one bibliography command in the manuscript.")
+inputs = figures + [name.strip() + ".bib" for name in databases[0].split(",")]
+missing = [path for path in inputs if not (paper / path).is_file()]
+if missing:
+    raise SystemExit(f"Missing manuscript inputs: {missing}")
 
 with (ROOT / "data/splits/test.jsonl").open(encoding="utf-8") as handle:
     test_count = sum(1 for line in handle if line.strip())
@@ -83,6 +99,6 @@ prediction_path = (
 assert hashlib.sha256(prediction_path.read_bytes()).hexdigest() == human_summary["predictions_sha256"]
 
 print(
-    "Retrieval release verified: 344 test questions, public BGE validation, "
+    "Retrieval release verified: manuscript inputs, 344 test questions, public BGE validation, "
     "80 de-identified human-audit records, and headline control artifacts are present."
 )
